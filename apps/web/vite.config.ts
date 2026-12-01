@@ -43,6 +43,7 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       input: {
+        solana: fileURLToPath(new URL('./solana.html', import.meta.url)),
         product: fileURLToPath(new URL('./index.html', import.meta.url)),
         automata: fileURLToPath(new URL('./automata.html', import.meta.url)),
         referencePaper: fileURLToPath(new URL('./reference-paper.html', import.meta.url)),

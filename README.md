@@ -16,6 +16,10 @@ Claim AF-USDC → Mint TSLA / Buy PASS → Hold → Use Vault → Sell PASS → 
 
 > **Release status — October 10, 2026:** This checkout includes the Fair Launch implementation, local EVM scenarios, and scoped reviews delivered through [PR #47](https://github.com/pdbsy/Alphaforge/pull/47). The website is published and target-network deployment is in progress. Complete market activation and real user Testnet acceptance remain pending. Historical test reports identify the source commits they validate; they are not production audit certificates.
 
+## Solana local edition
+
+Prepare the two pinned SBF programs and the local LiteSVM environment, then run `npm run demo:solana` and open [Solana Market](http://127.0.0.1:4183/solana.html). The two fixture strategies support PASS issuance, SOL and AF-USDC swaps, and cash Vault deposits and withdrawals. Each order runs the native market or Vault program in a loopback Solana VM. The browser saves the reconciled balances, unsigned instruction and actual compute units in IndexedDB. [Solana setup and VM verification](docs/solana/README.md) · [Solana team and task cards](docs/solana/TEAM.md)
+
 ## Contents
 
 - [Two strategies](#two-strategies)
