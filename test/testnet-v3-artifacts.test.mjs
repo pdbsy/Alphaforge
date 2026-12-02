@@ -14,6 +14,7 @@ test('approved upstream bytecode and the seven-field router tuple cannot be sile
       { ...entry, version: '9.9.9' },
       { ...entry, sourceCommit: '0'.repeat(40) },
       { ...entry, package: 'unapproved-copy' },
+      { ...entry, expiresAt: '2099-03-02T00:00:00Z' },
     ])
       assert.throws(() => validateV3Artifact(changed, text), /V3_ARTIFACT_APPROVAL/);
     const changed = JSON.parse(text);

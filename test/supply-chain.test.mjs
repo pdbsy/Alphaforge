@@ -372,16 +372,16 @@ test('an approved package license admission cannot spread to another version, in
   const path = 'node_modules/tslib';
   const entry = candidateLock.packages[path];
   assert.ok(entry);
-  candidatePolicy.dependencyPolicy.licenseAdmissions = [
+  assert.deepEqual(candidatePolicy.dependencyPolicy.licenseAdmissions, [
     {
       name: 'tslib',
       version: '2.7.0',
       license: '0BSD',
       integrity: entry.integrity,
-      expiresAt: '2026-11-01T00:00:00Z',
+      expiresAt: '2027-03-02T00:00:00Z',
       approvalRef: 'docs/specs/AF-TESTNET-DEPENDENCY-REVIEW.md',
     },
-  ];
+  ]);
   assert.doesNotThrow(() => validatePackageLock(candidateLock, packageJson, candidatePolicy));
   for (const mutate of [
     (row) => (row.version = '2.7.1'),

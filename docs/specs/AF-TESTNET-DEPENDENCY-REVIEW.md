@@ -40,3 +40,9 @@ Core's original BUSL-1.1 notice specifies a change date no later than 2023-04-01
 Also approved: an exact license admission for npm `tslib@2.7.0` under 0BSD, part of the already approved ethers graph. No other 0BSD package/version is admitted. New/replaced versions require renewed review. User-approved review expiry for both narrow admissions: 2026-11-01; expired admissions block release rather than silently renew.
 
 The user approved both exact license admission scopes on 2026-10-01. No global GPL or 0BSD admission is introduced.
+
+## Renewal on 2026-12-02
+
+The user renewed the existing four exact license admissions through 2027-03-02T00:00:00Z. The renewal covers the locked 0BSD tslib 2.7.0 package and the three previously approved Uniswap artifacts listed above. The original approval expired on 2026-11-01.
+
+The cached tslib tarball matches its approved SHA-512 integrity. The Uniswap factory, quoter and router files match the individual SHA-256 digests recorded in the original review's vendor manifest at commit `3cb9caa810e34d8ff9f9a6c68b5ef674f489689e`. The same artifact bytecode, source commits, license notices and package versions remain the inputs to release verification. The next release review is due before the new expiry.
