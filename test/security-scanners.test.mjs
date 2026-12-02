@@ -610,6 +610,21 @@ test('scanner errors, missing reports and inconsistent finding exits cannot use 
   assert.equal(adjudicateGitleaksHistory({ status: 0, report: [] }, null, dispositionTime).state, 'PASS');
 });
 
+test('historical approval retains its original end and the subsequent gap', () => {
+  const proof = realExceptionProof();
+  const value = { status: 10, report: [approvedFinding] };
+  for (const [date, expected] of [
+    ['2026-10-19T23:59:59.999Z', 'PASS'],
+    ['2026-10-20T00:00:00Z', 'BLOCKED'],
+    ['2026-12-01T23:59:59.999Z', 'BLOCKED'],
+  ]) {
+    const result = adjudicateGitleaksHistory(value, proof, new Date(date));
+    assert.equal(result.state, expected, date);
+    assert.equal(result.raw.state, 'FAIL');
+    assert.equal(result.dispositions.length, expected === 'PASS' ? 1 : 0);
+  }
+});
+
 test('expired, premature or invalid exception time fails closed without changing a clean scan', () => {
   for (const time of [
     new Date('2026-10-20T00:00:00Z'),
