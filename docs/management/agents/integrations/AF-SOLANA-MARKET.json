@@ -17,7 +17,11 @@
     },
     {
       "agent": "Macbeth03",
-      "commits": ["9c0cdbed1c30a80f17c7387a4e60d2d98b913b23", "a00bb40d0c7361ed90c983296ac96c262a14091d"]
+      "commits": [
+        "9c0cdbed1c30a80f17c7387a4e60d2d98b913b23",
+        "a00bb40d0c7361ed90c983296ac96c262a14091d",
+        "98a706cbe264944dc27f6a7fcf5c260ba86987eb"
+      ]
     },
     {
       "agent": "Macbeth04",
@@ -41,7 +45,8 @@
       "commits": [
         "68563ca24b4160d55d9a46c00a7a267c8947d7db",
         "c2aed446f1955a21d6f147159d380ba24a363b8d",
-        "68be6453bef2ff0f6c2968bda7b3e03cbcd17d36"
+        "68be6453bef2ff0f6c2968bda7b3e03cbcd17d36",
+        "41b83d4bc9f4a03a97ea2c142975557bf63772f2"
       ]
     }
   ]
