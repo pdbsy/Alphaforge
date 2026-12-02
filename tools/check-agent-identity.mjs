@@ -209,10 +209,11 @@ export function check() {
     }
     // The original single-manager candidate predates the source manifest.
     // Check the entire branch so a narrow push range cannot hide a worker merge.
+    read('merge-base', '--is-ancestor', SOLANA_INTEGRATION.base, exactHead);
     validateCommitSetIdentity({
       branch,
       prTitle,
-      commits: commitsInRange(read('merge-base', 'origin/master', exactHead), exactHead),
+      commits: commitsInRange(SOLANA_INTEGRATION.base, exactHead),
     });
   }
   if (MANAGER_INTEGRATIONS.some((profile) => profile.branch === branch)) {

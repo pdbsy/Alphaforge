@@ -849,6 +849,27 @@ test('Solana integration binds original objects, stacked roles, manager parents,
   const head = seal(manifest);
   const options = { git, branch: profile.branch, base: profile.base, head };
   const verify = (value) => verifySolanaIntegration({ ...options, ...value });
+  // An explicitly supplied historical base also works in an isolated worker
+  // checkout without a remote master ref. A later mixed range needs a manifest.
+  git('update-ref', '-d', 'refs/remotes/origin/master');
+  const localEnv = Object.fromEntries(Object.entries(env).filter(([key]) => !key.startsWith('GITHUB_')));
+  const checkLegacy = (base, candidate) =>
+    spawnSync(
+      process.execPath,
+      [
+        fileURLToPath(new URL('../tools/check-agent-identity.mjs', import.meta.url)),
+        '--branch',
+        profile.branch,
+        '--base',
+        base,
+        '--head',
+        candidate,
+      ],
+      { cwd: root, env: { ...localEnv, GIT_DIR: join(root, '.git'), GIT_WORK_TREE: root }, encoding: 'utf8' },
+    );
+  succeeds(checkLegacy(profile.base, profile.previous));
+  rejects(checkLegacy(initialMerges, manager));
+  git('update-ref', 'refs/remotes/origin/master', profile.base);
   assert.deepEqual(verify(), { skipped: false, verified: 18, imported: 7, manager: 11 });
   assert.equal(
     verifyPreservedIntegrationAnchor(FAIR_LAUNCH_IMPORT, { head, git }).integrationHead,
