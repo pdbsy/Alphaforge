@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-03T23:29:41.985Z",
+  "generatedAt": "2026-12-02T09:20:33.252Z",
   "generatorVersion": "1.0.0",
   "generated": {
     "doNotEdit": true,
@@ -10,9 +10,9 @@
   "project": {
     "status": "READY",
     "source": "planning/roadmap.json",
-    "observedAt": "2026-10-03T23:29:41.985Z",
+    "observedAt": "2026-12-02T09:20:33.252Z",
     "name": "AlphaForge × Robinhood Chain Testnet",
-    "branch": "codex/alphaforge-w5-linux-git-release-20261004",
+    "branch": "macbeth01/AF-SOLANA-MARKET",
     "network": "Robinhood Chain Testnet",
     "chainId": 46630,
     "currentWave": "P1 · 治理、威胁模型与规格"
@@ -20,8 +20,8 @@
   "integration": {
     "status": "IN_PROGRESS",
     "source": ".git",
-    "observedAt": "2026-10-03T23:29:41.985Z",
-    "aheadBehind": { "ahead": 39, "behind": 0 },
+    "observedAt": "2026-12-02T09:20:33.252Z",
+    "aheadBehind": { "ahead": 24, "behind": 0 },
     "dirtyFiles": 0
   },
   "workers": [
@@ -30,7 +30,7 @@
       "label": "Worker A",
       "status": "PARTIAL",
       "source": "docs/management/workers/worker-a.md",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "current": {
         "currentTask": "No active assignment this round; historical Wave 1 checkpoint retained",
         "status": "PARTIAL",
@@ -73,7 +73,7 @@
       "label": "Worker B / Macbeth",
       "status": "BLOCKED",
       "source": "docs/management/workers/worker-b.md",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "current": {
         "currentTask": "AF-MIGRATION / PR #11 integration and Dashboard synchronization",
         "status": "BLOCKED",
@@ -326,7 +326,7 @@
       "title": "比赛公开仓库精简基线",
       "status": "DONE",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "medium",
@@ -345,7 +345,7 @@
       "title": "Robinhood Chain Testnet 网络门禁基线",
       "status": "DONE",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -368,7 +368,7 @@
       "title": "精确会计与幂等账本基线",
       "status": "DONE",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -392,7 +392,7 @@
       "title": "离线交易许可安全模型基线",
       "status": "DONE",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -411,7 +411,7 @@
       "title": "本地演示 HTTP 安全边界基线",
       "status": "DONE",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -430,7 +430,7 @@
       "title": "基础工程门禁",
       "status": "DONE",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -449,7 +449,7 @@
       "title": "冻结测试网范围、角色与架构 ADR",
       "status": "BLOCKED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -475,7 +475,7 @@
       "title": "Robinhood Chain 专项威胁模型与风险登记",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -494,7 +494,7 @@
       "title": "独立且失败关闭的 Testnet 启动门禁",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -513,7 +513,7 @@
       "title": "测试资产与外部协议地址核验",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -534,7 +534,7 @@
       "title": "信任根、签名域与持久重放模型",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -555,7 +555,7 @@
       "title": "消除 Demo Executor 隐式提权并采用无权限 Relay",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -575,7 +575,7 @@
       "title": "固定 Solidity 与安全工具链",
       "status": "READY",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -594,7 +594,7 @@
       "title": "链上会计、资产与舍入规格",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -614,7 +614,7 @@
       "title": "权限、事件、错误与重放规格",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -634,7 +634,7 @@
       "title": "冻结 Vault v1 ABI 与 Adapter 边界",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -654,7 +654,7 @@
       "title": "强化仓库与供应链策略",
       "status": "IN_PROGRESS",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -689,7 +689,7 @@
       "title": "实现最小非托管 Vault 合约",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -709,7 +709,7 @@
       "title": "实现最小权限、不可逆暂停与安全退出",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -730,7 +730,7 @@
       "title": "合约单元、负向与权限测试",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -750,7 +750,7 @@
       "title": "Fuzz、Invariant 与模型差分验证",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -770,7 +770,7 @@
       "title": "静态分析、字节码复现与独立安全复核",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -790,7 +790,7 @@
       "title": "钱包连接与显式网络切换",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -810,7 +810,7 @@
       "title": "实现类型安全的只读与写入 Adapter",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -830,7 +830,7 @@
       "title": "交易生命周期、替换与重组恢复",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -850,7 +850,7 @@
       "title": "幂等事件索引与链重组处理",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -870,7 +870,7 @@
       "title": "持久状态、审计与资源上限",
       "status": "READY",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -890,7 +890,7 @@
       "title": "隔离 Testnet 后端身份与 Demo 会话",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -910,7 +910,7 @@
       "title": "RPC 身份、限流与故障策略",
       "status": "READY",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -930,7 +930,7 @@
       "title": "浏览器与前端供应链安全",
       "status": "READY",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -950,7 +950,7 @@
       "title": "测试网部署密钥与角色操作手册",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -971,7 +971,7 @@
       "title": "完整历史秘密扫描与轮换演练",
       "status": "READY",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -991,7 +991,7 @@
       "title": "确定性部署 Dry-run 与广播前复核",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -1011,7 +1011,7 @@
       "title": "Robinhood Testnet 人工部署",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -1031,7 +1031,7 @@
       "title": "部署来源证明与后部署验收",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -1051,7 +1051,7 @@
       "title": "可观测性、告警与隐私化日志",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "high",
@@ -1071,7 +1071,7 @@
       "title": "事故响应、停用与迁移演练",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -1091,7 +1091,7 @@
       "title": "对抗性 Testnet 端到端验收",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -1111,7 +1111,7 @@
       "title": "安全声明、限制与证据索引",
       "status": "READY",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "medium",
@@ -1131,7 +1131,7 @@
       "title": "评委演示与恢复流程",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P1",
       "risk": "medium",
@@ -1151,7 +1151,7 @@
       "title": "最终发布门禁与独立复现",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "critical",
@@ -1171,7 +1171,7 @@
       "title": "Current product route and feedback closure",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -1190,7 +1190,7 @@
       "title": "Owner API and execution safety runtime",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -1209,7 +1209,7 @@
       "title": "Single-container Linux packaging qualification",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -1228,7 +1228,7 @@
       "title": "Isolated current-release browser and API acceptance",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -1247,7 +1247,7 @@
       "title": "Independent integration and operator handoff",
       "status": "NOT_STARTED",
       "source": "planning/roadmap.json",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "owner": "NOT_AVAILABLE",
       "priority": "P0",
       "risk": "high",
@@ -1265,7 +1265,7 @@
   "decisions": {
     "status": "READY",
     "source": "docs/management/DECISIONS.md",
-    "observedAt": "2026-10-03T23:29:41.985Z",
+    "observedAt": "2026-12-02T09:20:33.252Z",
     "items": [
       {
         "id": "decision-log",
@@ -1277,7 +1277,7 @@
     "currentStatus": {
       "status": "READY",
       "source": "docs/management/CURRENT-STATUS.md",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "data": {
         "text": "# 当前 PR22 最终收口 — 2026-09-23\n\n归属：[AlphaForge][Robinhood][PR22-READY][Macbeth01]；AF_Xlayer独立。用户已授权本轮02–06协作、证据回传、正常发布来源/集成分支和标准远程CI，明确取代下方历史“暂停发布”决定。锚点001不变；到Ready to Merge停止，不自动合并或部署。\n\n当前已完成多轮真实缺陷修复与独立交叉复核。最新已集成f403原生浏览器交接、ab16 Pass目录校验及da3旧回执归档。双浏览器扩展发现的采集器关闭遗漏已修复为feb25f1，本文件8项真实资格通过，独立复核与最终冻结正在进行。中间6a182621的完整13工作流分支10418/10888只是规划证据；新候选必须重新生成C/R/S并做14项完整采集。经理后续两批集中补测相对同图6a报告各新增11个原有分支命中，共22个且不重叠，不是最终总数。\n\nPR22实际远端仍为Draft/3a78e34，master18f5352；不沿用旧头CI或把工程复核当独立GitHub审批。当前NOT_READY_TO_MERGE，最终准确head检查和审批条件待核验。完整职责、覆盖分类、发布边界与停止条件见[本轮最终收口记录](phase1/PR22-READY-CLOSEOUT-2026-09-23.md)。\n\n## 历史记录（以下授权和数值仅属于各自当时阶段）\n\n# 当前集中补测收口 — 2026-09-23\n\n归属：AlphaForge / Robinhood Chain Testnet / Hackathon / PR #22；Macbeth01；Xlayer独立。用户保持本地交付、暂停发布的决定有效。\n\n按风险完成集中补测，未变源码的原有未覆盖分支累计减少410个；另修复真实日志脱敏优先级缺陷，旧源17个命中已退出累计。覆盖SQLite事务回滚、损坏回执与精确重试、账户隔离、跨标签页、真实报价过期、亏损/限流恢复、钱包证据及蓝色看板/论坛边界。每批功能检查及准确来源诊断可追溯；不是测试数量代替覆盖率，也不是最终候选的混合百分比。\n\n最近完整基线6148305为979/979、9工作流PASS和92.67/90.44/92.38/86.01四维值。本次收口统一生成C/R/S，再在准确S执行完整工作流与原生门禁；源文档不预写未来PASS。详细实测表、剩余分支原则和交付入口见[集中补测记录](phase1/BRANCH-CLOSEOUT-2026-09-23.md)。最终全量结果和完整历史包以本地交付目录中的准确S及摘要为准。\n\nNOT_READY_TO_MERGE：发布暂停，准确新头托管验证、最终独立方法/安全/治理及适格review仍未完成。本轮未启动worker、未发布、merge、部署或链交易。\n\n## 历史记录（原候选与证据范围保留）\n\n# 当前本地检查点 — 07b15a9\n\n归属：AlphaForge / Robinhood Chain Testnet / Hackathon / PR #22；Macbeth01；Xlayer独立。用户“暂不发布，保留本地交付”继续有效。\n\n准确S 07b15a9e58a96f6ac92dca733acb0e8fbf1ee2a4，C c0109210c59aa484ebed776ab9fd5af2daff559a → R 8ac5eb0。管理采集11PASS/0FAIL/4未注册NOT_RUN；966/966、三组真实浏览器、17项方法资格、source-policy、dependency-delta、OSV与Gitleaks等9工作流全部PASS。\n\n覆盖为行92.00%、语句89.56%、函数91.87%、分支84.44%；报告SHA-256 3e0d972833ecc7a7effa8d4ec9107b7a50287927e72e5883c7c69b61ccc7fce7。全分母和两条未完整结束生命周期保留，仍未达到当前四维90%规则。后续请求恢复/隐私解析边界与canonical CLI夹具测试已通过预检，须生成新的准确C/R/S和全量结果；见[本轮记录](phase1/CLIENT-PRIVACY-BOUNDARIES-2026-09-23.md)。\n\nd57a53b的合约、Semgrep、正式fnm及完整历史bundle保留原范围，未冒充07b或后续候选的准确头结果。NOT_READY_TO_MERGE；不把本地测试当独立或托管审批。没有推送、PR更新、新头托管CI、merge、规则修改或链交易。\n\n## 先前检查点（原始记录保留）\n\n# 当前已验证检查点 — 778f71a\n\n归属：AlphaForge / Robinhood Chain Testnet / Hackathon；pdbsy/quantpass-arbitrum-hackathon；PR #22；负责人 Macbeth01 / M3-01-PHASE1-CLOSEOUT。Xlayer 为独立工作线。\n\n准确 S `778f71a45dac022ac5b10e25eb4dcde0527503dd`、tree `575186106c24f0464f0f5aec44a54cf3974dabed`，C/R 为 `7b9d38a0a9c9ec7dfaeafaee6bbeaa5f6f37c561` / `c4fab7beeafa3e35d7292ee5a3b47a5ccd7c8eb5`。真实管理采集 11 PASS / 0 FAIL / 4 NOT_RUN。完整 check 858/858、M3／旧界面／管理看板实际浏览器流程、17/17 方法资格回归、实际 source-policy 与 Gitleaks 共七条工作流均 PASS。正式 fnm 环境准入、Semgrep、OSV 与 LOCAL 身份验证通过；后者为165提交（102原来源、63经理），不是托管身份批准。\n\n该候选合约入口实际通过140 Solidity（含fuzz/invariant）、25 Python、2离线演练、Slither与冻结Vault ABI／生成制品一致性。另行实际Forge覆盖率保留LCOV：Vault 156/156行、22/22函数、46/46分支；Locker 47/47、8/8、11/11；StrategyPass 4/4、1/1、1/1。LCOV不单独提供语句维度，不能由这份LCOV声称四维100%。06独立在合约相同的d9c5889通过140/140、8制品绑定、依赖编译等价及1项后段转账回滚探针；06未执行Slither／完整Python／部署演练，不继承经理结果。\n\nJS/TS总体覆盖率：行11476/12641（90.78%）、语句13460/15354（87.66%）、函数2142/2350（91.14%）、分支8780/10741（81.74%）。完整分母及2个未完整结束的Node生命周期保留，后者贡献零命中；阈值未达，正式方法准入仍PENDING_INDEPENDENT_REVIEW。报告SHA-256 `339b4736c1cf7e6b45065dce4a978e1e2ad774145def067ba0961707e30e89b6`。用户尚未答复总体90%所适用维度，继续按四维均90%执行。\n\n本次后续源更改将06独立回滚探针纳入正式合约回归、登记真实待发布来源、把实际dependency-delta门禁接入覆盖率采集，并同步状态。后续准确C/R/S与执行结果必须重新生成，不借用778f71a的PASS。远程Public／master18f5352／PR22 Draft仍为3a78e34；9/9托管成功仅证明该旧头。公开历史处置、准确新候选托管验证、覆盖率／方法、外部安全／治理／适格review及本轮merge授权仍分列。NOT_READY_TO_MERGE；未部署、签名或广播。见[发布清单](phase1/PUBLICATION-PLAN-2026-09-22.md)。\n\n## 此前记录（按原检查点保留）\n\n# 当前工作 — AlphaForge / Robinhood Chain Testnet / PR22\n\n归属：pdbsy/quantpass-arbitrum-hackathon；负责人Macbeth01；任务M3-01-PHASE1-CLOSEOUT。Xlayer保持独立工作线。\n\nC195efd5/Rcf97868/Sc933e85已完成真实管理11PASS/0FAIL/4NOT_RUN与看板生成。c933e85完整npm check857/857、Semgrep/Gitleaks通过；M3浏览器原脚本重复请求未决提款被正确拒绝，因此总体未验收，原FAIL保留。新驱动已断言重复请求零发送，确认首笔后再主动提款，实际9组/9mock请求PASS。06独立195efd5复验58/58+5补充探针/typecheck通过。\n\nAUDIT-002按既有第一阶段救援要求补齐：关闭后由Owner通过原Vault选择器取回其Locker未锁定Pass和Vault内余量，锁定余额、正常close、权限和Vault ABI不变。新用例先失败，修复后完整离线入口140 Solidity（含fuzz/invariant）/25 Python/2演练、Slither与ABI/制品清单匹配通过；没有部署或广播。新准确统一候选、C/R/S、完整覆盖率和独立最终复核待完成。\n\n覆盖率最近完整值仍为54540a7的89.63/86.68/90.28/80.96，阈值未达；c933e85因失败receipt缺少workflow绑定字段使聚合停止，没有新完整百分比。远[TRUNCATED]"
       }
@@ -1285,7 +1285,7 @@
     "workQueue": {
       "status": "READY",
       "source": "docs/management/WORK-QUEUE.md",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "data": {
         "text": "# 当前集中收口队列 — 2026-09-23\n\nAlphaForge / Robinhood Chain Testnet / PR22 / Macbeth01；Xlayer独立。集中补测已实测减少410个未变源码的原有分支缺口，并修复脱敏缺陷。下一步按C/R/S生成蓝色看板、准确S全量验收与本地完整历史交付；不再每批生成中间看板。见[记录](phase1/BRANCH-CLOSEOUT-2026-09-23.md)。\n\n用户暂停发布继续有效；新头hosted、最终独立验收及merge未授权步骤不能由本地PASS替代。未启动worker。NOT_READY_TO_MERGE。\n\n## 历史队列\n\n# 当前队列覆盖 — 本地交付\n\n归属：AlphaForge / Robinhood Chain Testnet / PR #22；Macbeth01；与 Xlayer 分离。用户最新选择“暂不发布，保留本地交付”；下表早期派单不构成新一轮启动或发布授权。本轮01继续本地回归、看板修复、C/R/S、覆盖率与离线交付封存；没有启动新 worker。\n\n当前细节见 [请求与隐私边界](phase1/CLIENT-PRIVACY-BOUNDARIES-2026-09-23.md) 与 [来源和浏览器恢复](phase1/RECOVERY-BOUNDARIES-2026-09-23.md)。此前06回传的独立回滚探针及覆盖方法有限复核保留原始范围，不视为新候选全量验收。NOT_READY_TO_MERGE。\n\n## 先前队列（原始记录保留）\n\n# 当前第一阶段工作队列 — 2026-09-20\n\n以 [22项全量矩阵及41项旧路线映射](phase1/REMAINING-TASKS.md) 和 [02–06准确任务](phase1/ASSIGNMENTS.md) 为当前队列。经理PR22，从实际master18f5352开始；全部worker问题统一返回01。\n\n| 路径 | Owner | 当前动作 |\n| --- | --- | --- |\n| 合约、构建和本地部署方案 | 02 | 已派发；实际ACK/验收待回传 |\n| 适配、索引、交易和数据恢复 | 03 | 已派发；实际包路径packages/chain-adapter已勘误 |\n| 首发分配/转账、Vault操作和浏览器 | 04 | 已派发；付费交易移出阶段；保持暖色英文UI |\n| 普通功能QA、覆盖率和最终复测 | 05 | 已派发；历史安全服务限制保留，禁止绕行 |\n| CI/规则/覆盖/证据 | 06 | 已派发只读任务；既有7必需CI保持 |\n| 来源核对、共享修复、文档与交付 | 01 | active；旧PR15–20逐项判断superseded；12/13是另行资格审查的依赖更新 |\n| 外部治理/独立安全与GitHub审批 | 用户/合格外部主体，01协调 | BLOCKED；准备具体选择，不伪造独立身份 |\n| 实际Testnet验收 | 01/02–06 | 准备参数与逐交易包；未经另批不部署/签名/广播 |\n\n## 历史队列（日期与原始证据保留）\n\n> Subsequent M3 assignment — Macbeth04 is now explicitly authorized for `M3-04-PRODUCT-UI` on `macbeth04/M3-product-ui`, from fixed validated baseline `7ecba357d5a19f387e86f578822af04a6261fed2`. See [the task record](agents/M3-04-PRODUCT-UI.md). Earlier audit-only statements below retain their historical scope; this does not grant chain writes or alter other worker assignments.\n\n> Current update — 2026-09-14: remote master is `45e80f921df2d3f9172ddbbc8e6ab37c327107e7` (PR #11 merged, 45% finish). Macbeth02–05 have returned baseline-reading receipts. M3 identity/task alignment is in review preparation; 02 implementation awaits aligned master, and 03–05 retain audit-only scope. See [M3 assignments](agents/M3-ASSIGNMENTS.md) for exact status and blockers. Earlier PR #11 unmerged/master NOT_RUN statements below are historical source snapshots, not current Git status. This update does not claim M3 Testnet completion or independent approval.\n\n# 工作队列\n\n## 当前优先事项 — 2026-09-13\n\n| 事项 | 状态 | 当前事实 / 下一步 |\n|---|---|---|\n| AF-MIGRATION / PR #11 整改 | 工程验收通过，BLOCKED | 29e2af9 的 366 测试、浏览器、合约和五项必需 CI 已通过；缺少 GitHub CODEOWNER 审批，未合并 |\n| 仓库安全清理 | DONE | 4 个已合并旧分支归档后移除分支名；628 个测试临时目录已清理并可恢复；源码和保护规则未改 |\n| Dashboard / Forum 同步 | 本次交付 | 更新 Manager、队列、Macbeth01 活动记录和 Forum；重新采集 C/R/S，准确头 CI 随 PR 更新 |\n| PR #11 受保护 squash merge | BLOCKED — REVIEW_REQUIRED | 用户已授权本次 merge 并要求保留规则；需合资格 CODEOWNER 的真实 GitHub 审批 |\n| 实际 master 合并后验证 | NOT_RUN | 必须实际合并后再验证 master SHA、tree 和本地/托管检查 |\n| GOV-001 / SUPPLY-001 | OPEN | 独立治理和信任边界不能由 Macbeth01 自审替代 |\n| PR11-L1 hosted contract-security | 后续工作 | 保留已验证 macOS-arm64 锁定工具链；另行资格验证托管工具再加入 required check |\n\n## 历史队列（不是当前活动任务）\n\n更新：2026-09-12。canonical roadmap 为 planning/roadmap.json；本表记录管理交付及剩余工作。\n\n| 记录 / 事项 | 当前状态 | 下一步 / 完成边界 |\n| --- | --- | --- |\n| ENV-01–05 | DONE — Macbeth | [任务记录](tasks/ENV-01.md)；PR #9 实际 master ba25320a84de60e1561146be11b87a5ccfcaea56 的正式环境、245 项测试及三平台/CodeQL 通过 |\n| DARWIN-A1/A2/A3 | 历史初评已落盘，PARTIAL | 41 项审计已导入；独立复核和证据缺口尚未关闭 |\n| DARWIN-A4 | IN_PROGRESS | 已复现/记录缺陷；按准确版本逐项回归及修复 |\n| DARWIN-A5 | 管理记录已同步 | 本次进度源和生成快照发布后可在 PR #7 查看；不等于审计全验收 |\n| DARWIN-A6 | 历史 Worker B 初评保留 | 以本页关联的最新 PR 状态纠正旧发布/CI结论；独立 post-fix 复核仍待核验 |\n| DARWIN-A7 | 历史检查已完成，PARTIAL | 91/91 及覆盖率记录保留；扫描封存报告未见交付 |\n| DARWIN-A8 | 检查点报告已落盘 | Wave 1 仍需修复、独立复核与集成 |\n| PR-MAINT-001 | DONE（限定维护范围） | #1/#2/#5 已由 Macbeth 实际合并并逐次验证；#3/#4 保留关闭 |\n| LOCAL-DELIVERY-001 | DONE（材料交付范围） | 12 页中文 PPT v2 与校验产物已存在；后续统一品牌 |\n| LOCAL-HISTORY-001 | 历史本地成果已归档 | M00–M04 映射和边界可见，不改变新版 41 项任务验收 |\n| DARWIN-BRAND-001 | 当前产品显示名已由 Macbeth 完成 | AlphaForge Hackathon 界面、包名、入口和看板在 #9 落地；Darwin 历史记录、协议/持久状态标识保留；旧材料单独维护 |\n| Macbeth B8 / PR #7 | 已合并并验证 | master 0f8cf4079f0f932e2acfd4e5ef76042e697364d1；232 项本地测试及远端 Linux/Windows/CodeQL 通过 |\n| PR #6 / 整体集成 | 已合[TRUNCATED]"
       }
@@ -1293,7 +1293,7 @@
     "changelog": {
       "status": "READY",
       "source": "docs/management/CHANGELOG.md",
-      "observedAt": "2026-10-03T23:29:41.985Z",
+      "observedAt": "2026-12-02T09:20:33.252Z",
       "data": {
         "text": "# 2026-09-23 — Robinhood PR22 集中分支补测与脱敏修复\n\n- 逐条登记1502个基线分支缺口，累计新增410个未变源码有效命中；变更源单独重新采集，保留完整分母及失败证据。\n- 修复敏感赋值与CLI参数混排时的脱敏优先级；49种有序语法组合回归。\n- 补齐事务回滚、身份/回执/限流恢复、实际浏览器并发与亏损、钱包证据、看板及论坛异常边界。\n- 统一C/R/S与准确S全量验收后封存本地交付；未预写生成PASS，没有公开发布或外部链执行。\n\n## 历史日志\n\n# 2026-09-20 — 合并基线与第一阶段工作向前同步\n\n- PR21实际合并为master `18f5352070910a867b9729b031aa2e3951785e01`，65%finish；本地591/591与hosted九任务/全部步骤成功。一次性审批例外后原规则恢复，7必需CI全程保持。\n- 建立本轮PR22、22项矩阵、41项旧roadmap去向、02–06精确任务和文件边界；发送实际通知，不生成他人ACK。\n- 用户明确分配/转账纳入，付费销售/真实Buy/Sell移出；问题统一回01。\n- 保留初次登记hash校验失败及生成器诊断，修正当前适配/记录格式；新源码另采集C/R/S。\n- 无测试网部署/签名/广播，无独立安全或治理完成声明。\n\n## 历史日志\n\n# Management changelog\n\n## 2026-09-13T10:14:11Z — PR #11 cleanup and live management records synchronized\n\n- Corrected Manager and Worker B current task from historical ENV-01–05 to Macbeth01 / AF-MIGRATION; current state is BLOCKED / GitHub REVIEW_REQUIRED, with cleanup DONE.\n- Synchronized the actual four retained branches, four public archive tags, 628 removed test directories, preserved source files and unchanged branch protections.\n- Kept 29e2af9 exact-head 366-test/browser/contract/CI verification as its dated engineering baseline; new Dashboard records receive fresh source C / checks R / snapshot S and hosted CI.\n- Refreshed the PR-only Forum using a new factual Macbeth01 status message; earlier messages remain historical and do not authorize current rule changes.\n- No application/runtime code, roadmap acceptance, original UI, chain execution or independent approval changed.\n\n\n## 2026-09-12 — Startup PR convergence verified\n\n- Macbeth merged #7 at 0f8cf4079f0f932e2acfd4e5ef76042e697364d1 after all seven exact-head checks passed; post-merge Linux, Windows and CodeQL passed.\n- The signed squash tree equals reviewed source 792c71ab8f0bad17cea5ee5f4baaa99a947df273. The exact master full local gate passed 232 tests after a stale local remote ref was refreshed; the initial environment failure remains recorded.\n- All startup PRs are processed: #1/#2/#5/#6/#7 merged and verified; #3/#4 retain closed/unmerged status. This follow-up updates the Dashboard and queue with those actual results.\n- No roadmap promotion, risk acceptance, external governance completion or historical authorship change.\n\n\n## 2026-09-12 — Macbeth 全 PR 收敛阶段回读\n\n- 逐次实际合并 #1、#5、#2、#6；准确提交和各次 master 检查见 CURRENT-STATUS.md 与安全收敛记录。#3/#4 保留关闭。\n- 保留 Darwin 的 globals/SBOM 和供应链成果，串行同步锁文件、217 项 SPDX 和两个 CI 平台；#5 并发 Dependabot 更新已基于新 head 安全衔接。\n- #6 修复 NET 解析错误脱敏及 permit 最早到期约束；准确 master Linux、Windows、CodeQL 已通过。\n- #7 普通合入已验收 master，保留双方测试与日志；加入 Windows 稳定文件身份检查，本地 231 项测试通过，最终证据和 GitHub 验收仍待完成。\n- 本轮技术复核为 Macbeth 自审；未启动 Darwin 或替代 worker，也未提升 canonical roadmap 验收。\n\n## Historical synchronization records\n\n\n## 2026-09-12 — Local work synchronized into Macbeth dashboard\n\n- Recovered the full local Darwin management checkpoint: 41-task reality audit, decisions, queue, branch/plan, Worker A and DARWIN-A1–A8.\n- Converted task/worker Markdown to the existing dashboard schema; ASSESSMENT_COMPLETE is displayed conservatively as PARTIAL with its original disposition retained.\n- Added later PR #1–5 maintenance and 12-slide presentation delivery records, plus the legacy local prototype/M04 evidence summary.\n- Refreshed remote facts: #1/#2/#5 are open with successful checks; #3/#4 are closed; #6 remains open; #7 at 05c50ee508b0334f4c16c1f178cf2fa87ae201db is draft with successful checks. No merge performed.\n- Retained canonical roadmap and Macbeth code/history; did not import operational host profiles, raw scan bundles or private local paths.\n- The historical audit remains bound to bbb3e4b7b40cfd3aa23253866876875f8d98a1fc; it is not presented as a new audit of the current dashboard.\n\n## 2026-09-09 — Reality assessment and AlphaForge decision\n\n- Assessed all 41 canonical tasks without editing their status or acceptance: 0 verified, 3 need hardening, 5 partial, 5 ready, 1 blocked, 1 in progress, 26 not started.\n- Re-ran the configured engineering gate: 91/91 tests, typecheck/lint/format/security baselines/planning/build pass. Earlier diagnostic branch coverage remains incomplete evidence fo[TRUNCATED]"
       }
@@ -1302,7 +1302,7 @@
   "security": {
     "status": "BLOCKED",
     "source": "planning/risk-register.json",
-    "observedAt": "2026-10-03T23:29:41.985Z",
+    "observedAt": "2026-12-02T09:20:33.252Z",
     "counts": { "critical": 15, "high": 7, "medium": 0, "low": 0 },
     "findings": [
       {
@@ -1594,342 +1594,342 @@
     ]
   },
   "tests": {
-    "status": "FAIL",
+    "status": "PASS",
     "source": ".checks/management/latest.json",
-    "observedAt": "2026-10-03T23:25:06.833Z",
-    "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+    "observedAt": "2026-12-02T09:19:40.768Z",
+    "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
     "profile": "full",
     "items": [
       {
         "id": "typecheck",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:20:58.265Z",
-        "finishedAt": "2026-10-03T23:21:21.833Z",
-        "durationMs": 23568,
+        "startedAt": "2026-12-02T09:17:01.182Z",
+        "finishedAt": "2026-12-02T09:17:06.805Z",
+        "durationMs": 5623,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/typecheck.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/typecheck.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "lint",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:21:21.871Z",
-        "finishedAt": "2026-10-03T23:21:39.843Z",
-        "durationMs": 17972,
+        "startedAt": "2026-12-02T09:17:06.849Z",
+        "finishedAt": "2026-12-02T09:17:11.417Z",
+        "durationMs": 4568,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/lint.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/lint.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "format",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:21:39.883Z",
-        "finishedAt": "2026-10-03T23:21:56.225Z",
-        "durationMs": 16342,
+        "startedAt": "2026-12-02T09:17:11.462Z",
+        "finishedAt": "2026-12-02T09:17:16.392Z",
+        "durationMs": 4930,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/format.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/format.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "unit",
-        "status": "FAIL",
-        "startedAt": "2026-10-03T23:21:56.270Z",
-        "finishedAt": "2026-10-03T23:24:56.311Z",
-        "durationMs": 180041,
-        "exitCode": 124,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/unit.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "status": "PASS",
+        "startedAt": "2026-12-02T09:17:16.435Z",
+        "finishedAt": "2026-12-02T09:19:34.929Z",
+        "durationMs": 138494,
+        "exitCode": 0,
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/unit.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "integration",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:24:56.359Z",
-        "finishedAt": "2026-10-03T23:24:58.818Z",
-        "durationMs": 2459,
+        "startedAt": "2026-12-02T09:19:34.981Z",
+        "finishedAt": "2026-12-02T09:19:35.604Z",
+        "durationMs": 623,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/integration.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/integration.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "e2e",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:24:58.857Z",
-        "finishedAt": "2026-10-03T23:25:00.208Z",
-        "durationMs": 1351,
+        "startedAt": "2026-12-02T09:19:35.649Z",
+        "finishedAt": "2026-12-02T09:19:36.130Z",
+        "durationMs": 481,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/e2e.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/e2e.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "secret-scan",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:25:00.249Z",
-        "finishedAt": "2026-10-03T23:25:00.657Z",
-        "durationMs": 408,
+        "startedAt": "2026-12-02T09:19:36.179Z",
+        "finishedAt": "2026-12-02T09:19:36.436Z",
+        "durationMs": 257,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/secret-scan.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/secret-scan.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "public-metadata",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:25:00.695Z",
-        "finishedAt": "2026-10-03T23:25:04.355Z",
-        "durationMs": 3660,
+        "startedAt": "2026-12-02T09:19:36.481Z",
+        "finishedAt": "2026-12-02T09:19:38.683Z",
+        "durationMs": 2202,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/public-metadata.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/public-metadata.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "dependency-audit",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:25:04.394Z",
-        "finishedAt": "2026-10-03T23:25:05.002Z",
-        "durationMs": 608,
+        "startedAt": "2026-12-02T09:19:38.728Z",
+        "finishedAt": "2026-12-02T09:19:39.575Z",
+        "durationMs": 847,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/dependency-audit.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/dependency-audit.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "build",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:25:05.042Z",
-        "finishedAt": "2026-10-03T23:25:06.389Z",
-        "durationMs": 1347,
+        "startedAt": "2026-12-02T09:19:39.625Z",
+        "finishedAt": "2026-12-02T09:19:40.352Z",
+        "durationMs": 727,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/build.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/build.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "planning-consistency",
         "status": "PASS",
-        "startedAt": "2026-10-03T23:25:06.433Z",
-        "finishedAt": "2026-10-03T23:25:06.632Z",
-        "durationMs": 199,
+        "startedAt": "2026-12-02T09:19:40.402Z",
+        "finishedAt": "2026-12-02T09:19:40.528Z",
+        "durationMs": 126,
         "exitCode": 0,
-        "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/planning-consistency.log",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/planning-consistency.log",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "foundry",
         "status": "NOT_RUN",
-        "startedAt": "2026-10-03T23:25:06.670Z",
-        "finishedAt": "2026-10-03T23:25:06.670Z",
-        "durationMs": 0,
+        "startedAt": "2026-12-02T09:19:40.575Z",
+        "finishedAt": "2026-12-02T09:19:40.576Z",
+        "durationMs": 1,
         "exitCode": null,
         "reason": "NOT_REGISTERED_IN_MANAGEMENT_COLLECTOR",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "fuzz",
         "status": "NOT_RUN",
-        "startedAt": "2026-10-03T23:25:06.705Z",
-        "finishedAt": "2026-10-03T23:25:06.705Z",
+        "startedAt": "2026-12-02T09:19:40.625Z",
+        "finishedAt": "2026-12-02T09:19:40.625Z",
         "durationMs": 0,
         "exitCode": null,
         "reason": "NOT_REGISTERED_IN_MANAGEMENT_COLLECTOR",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "invariant",
         "status": "NOT_RUN",
-        "startedAt": "2026-10-03T23:25:06.761Z",
-        "finishedAt": "2026-10-03T23:25:06.761Z",
+        "startedAt": "2026-12-02T09:19:40.673Z",
+        "finishedAt": "2026-12-02T09:19:40.673Z",
         "durationMs": 0,
         "exitCode": null,
         "reason": "NOT_REGISTERED_IN_MANAGEMENT_COLLECTOR",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       },
       {
         "id": "slither",
         "status": "NOT_RUN",
-        "startedAt": "2026-10-03T23:25:06.797Z",
-        "finishedAt": "2026-10-03T23:25:06.798Z",
-        "durationMs": 1,
+        "startedAt": "2026-12-02T09:19:40.719Z",
+        "finishedAt": "2026-12-02T09:19:40.719Z",
+        "durationMs": 0,
         "exitCode": null,
         "reason": "NOT_REGISTERED_IN_MANAGEMENT_COLLECTOR",
-        "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+        "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
         "source": ".checks/management/latest.json",
-        "observedAt": "2026-10-03T23:25:06.833Z"
+        "observedAt": "2026-12-02T09:19:40.768Z"
       }
     ]
   },
   "git": {
     "status": "READY",
     "source": ".git",
-    "observedAt": "2026-10-03T23:29:41.985Z",
-    "branch": "codex/alphaforge-w5-linux-git-release-20261004",
-    "commit": "0af1c5c192286b6199855259f0bae27ca0ffda2a",
-    "tree": "40b816499fd09e16605a6deaee4031b1b33f2983",
+    "observedAt": "2026-12-02T09:20:33.252Z",
+    "branch": "macbeth01/AF-SOLANA-MARKET",
+    "commit": "58e6edd8af2a8abc2d9ea0a6d31234590958727a",
+    "tree": "be44af29af4aef84ca7701063534cff5dd476a50",
     "dirtyFiles": 0,
-    "aheadBehind": { "ahead": 39, "behind": 0 },
+    "aheadBehind": { "ahead": 24, "behind": 0 },
     "recentCommits": [
       {
-        "hash": "0af1c5c192286b6199855259f0bae27ca0ffda2a",
-        "author": "AlphaForge W5 candidate integration",
-        "authoredAt": "2026-10-04T07:29:41+08:00",
-        "subject": "Preserve actual C3 Linux collector timeout report"
+        "hash": "58e6edd8af2a8abc2d9ea0a6d31234590958727a",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:20:33+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Record local integration qualification"
       },
       {
-        "hash": "385a3a9a79b7bef31960ee712e590e675ad743a0",
-        "author": "AlphaForge W3",
-        "authoredAt": "2026-10-04T06:42:25+08:00",
-        "subject": "[AlphaForge W3][LINUX-GIT-20261004] Distinguish damaged Git graphs from negative ancestry"
+        "hash": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:16:04+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Bind six implementation branches to their source objects"
       },
       {
-        "hash": "63fa0e69a23018913f44d471128510ffd0a38563",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T12:44:25+08:00",
-        "subject": "[W5] Preserve corrected-candidate generated management snapshot"
+        "hash": "ac3753badd66d58de7cb25c250717a66dff70217",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:16:04+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Integrate the clean native build entry point"
       },
       {
-        "hash": "79026318fe171f8b140f932fbf2bf8306c42aff6",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T12:41:14+08:00",
-        "subject": "[W5] Record final corrected-candidate management checks without unregistered PASS"
+        "hash": "c9197c50ab39d11ae0ff5c3c039af0c24426b5cc",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:14:56+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Integrate reviewed dependency fixes"
       },
       {
-        "hash": "9b087c9d0e0f59c5e119316e7c4f4d35785b888f",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T12:28:04+08:00",
-        "subject": "[W5] Correct preserved-branch bundle verification and record independent root review"
+        "hash": "deef762b35992df8907f20025b64119067d01b12",
+        "author": "Macbeth06",
+        "authoredAt": "2026-12-02T17:13:11+08:00",
+        "subject": "[Macbeth06][AF-SOLANA-MARKET] Patch audited npm dependency paths"
       },
       {
-        "hash": "be793265190970449e0e1954ee7a8a23ea13af64",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T12:27:12+08:00",
-        "subject": "[W5] Preserve first complete candidate collector report"
+        "hash": "add9b77c60745bc0bdfc82e225b80c8f77fb3b70",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:12:54+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Retain historical explicit-base verification"
       },
       {
-        "hash": "ab889e8635e3539cf17d4d5916329297b1764669",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T12:08:35+08:00",
-        "subject": "[W5] Complete isolated release commands and fixed-bundle handoff contract"
+        "hash": "68563ca24b4160d55d9a46c00a7a267c8947d7db",
+        "author": "Macbeth08",
+        "authoredAt": "2026-12-02T17:12:52+08:00",
+        "subject": "[Macbeth08][AF-SOLANA-MARKET] Prepare pinned native programs and local release checks"
       },
       {
-        "hash": "0f3cc8ad5a9c7225d8b4a4471bb1f4fa4dda1496",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T11:58:30+08:00",
-        "subject": "[W5] Integrate reviewed W4 isolated release acceptance and selector fixes"
+        "hash": "d7439d4eb9dbcc633c1251e281a386ef60f36559",
+        "author": "Macbeth02",
+        "authoredAt": "2026-12-02T17:12:19+08:00",
+        "subject": "[Macbeth02][AF-SOLANA-MARKET] Preserve explicit-base checks for isolated historical candidates"
       },
       {
-        "hash": "802205c02dc27ff0170bede1c8f593348e0147d2",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T11:54:10+08:00",
-        "subject": "[W5] Wire strict container CI and preserve native migration provenance"
+        "hash": "dd1ad7e5f99b4e5ba5321d1e0ad9a3a80ab129a7",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:10:38+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Integrate source attribution checks"
       },
       {
-        "hash": "24b7b85ebfcd572687b4e9d512def9b114bea0d3",
-        "author": "AlphaForge W4",
-        "authoredAt": "2026-10-03T11:52:48+08:00",
-        "subject": "test: await completed refresh and exact simulation pause state"
+        "hash": "53a4dc9a22d9e40267ef4f3c8d6d1f8e96b136cd",
+        "author": "Macbeth02",
+        "authoredAt": "2026-12-02T17:09:57+08:00",
+        "subject": "[Macbeth02][AF-SOLANA-MARKET] Verify stock release source ownership across real merges"
       },
       {
-        "hash": "ab908340e1f17ae7c5b4dd93c131d1c591ad2e7e",
-        "author": "AlphaForge W4",
-        "authoredAt": "2026-10-03T11:49:38+08:00",
-        "subject": "test: align release identity selectors with owner privacy contract"
+        "hash": "bc8519ae610681373fc6fcd226db4d36aaf317fa",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:04:55+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Reconcile native stock orders and verify restoration"
       },
       {
-        "hash": "9f019a6ca2c88a7d964f48cd53638ff133bc2503",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T11:44:32+08:00",
-        "subject": "[W5] Integrate reviewed W3 watch-only container and native Linux toolchain"
+        "hash": "93976111ae8879fbc4548043d1f106983313fd1c",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:02:44+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Integrate the stock execution workspace"
       },
       {
-        "hash": "2fe52f6118de353b05769b7f42c7a5d504749a3a",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T11:43:20+08:00",
-        "subject": "[W5] Adapt native bootstrap environment without weakening pip admission"
+        "hash": "233812683c96d4d13c8b6aa766d1c2f3a0c410a5",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T17:02:04+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Integrate independent accounting regressions"
       },
       {
-        "hash": "2371864413a553f73d5c9eb96fd8c9cfe7ab545a",
-        "author": "AlphaForge W3",
-        "authoredAt": "2026-10-03T11:34:23+08:00",
-        "subject": "[AlphaForge W3][CONTAINER-20261003] Package watch-only runtime and qualify native Linux tools"
+        "hash": "ff1c06f27fc1a3b3c89bb877486ffbcab4d9b7a2",
+        "author": "Macbeth04",
+        "authoredAt": "2026-12-02T16:59:52+08:00",
+        "subject": "[Macbeth04][AF-SOLANA-MARKET] Trade stock positions and manage Vault mandates in the browser"
       },
       {
-        "hash": "37386b6d5b03205584bc133b11f46214028b048d",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T11:31:53+08:00",
-        "subject": "[W5] Record owner fix reviews and preserve release adaptation provenance"
+        "hash": "1c3a3fd385bb07a85a976aa04e129fad4e510dbf",
+        "author": "Macbeth07",
+        "authoredAt": "2026-12-02T16:52:36+08:00",
+        "subject": "[Macbeth07][AF-SOLANA-MARKET] Cover stock cost allocation and vault settlement"
       },
       {
-        "hash": "f5f34f9927794e5bca93932161e5e96864052961",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T11:28:46+08:00",
-        "subject": "[W5] Integrate reviewed W1 product and owner identity fix"
+        "hash": "ab901b6e28cce98cd75d72782d4aff8f9109fd82",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T16:49:03+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Integrate Macbeth06 source"
       },
       {
-        "hash": "dfe1b83c093fd8863eb91a32e7d9131c219a7c3c",
-        "author": "AlphaForge W4",
-        "authoredAt": "2026-10-03T11:28:42+08:00",
-        "subject": "test: preserve unknown intent through manual owner reauthentication"
+        "hash": "bece0c2e39873da6febe3d9a131f318a969cac05",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T16:49:02+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Integrate Macbeth03 source"
       },
       {
-        "hash": "40d384846c4285f7c598f07ce2dd0e0c4f8f55ca",
-        "author": "Codex W1",
-        "authoredAt": "2026-10-03T11:27:25+08:00",
-        "subject": "[W1] Cover explicit reconnect and retained unknown intents"
+        "hash": "a65cf1932a9aaca52951ccd0954e8a9dde9ff745",
+        "author": "Macbeth01",
+        "authoredAt": "2026-12-02T16:49:02+08:00",
+        "subject": "[Macbeth01][AF-SOLANA-MARKET] Integrate Macbeth02 source"
       },
       {
-        "hash": "0f062ab1145c44b56bf27e11046229a0905c0eab",
-        "author": "AlphaForge W4",
-        "authoredAt": "2026-10-03T11:21:09+08:00",
-        "subject": "test: make simulation replay explicitly stepped"
+        "hash": "9c0cdbed1c30a80f17c7387a4e60d2d98b913b23",
+        "author": "Macbeth03",
+        "authoredAt": "2026-12-02T15:33:23+08:00",
+        "subject": "[Macbeth03][AF-SOLANA-STOCK] Execute restricted strategy positions in the Solana Vault"
       },
       {
-        "hash": "5050aa1372f5e6f55ed086624ed65ae16353511d",
-        "author": "Ikol",
-        "authoredAt": "2026-10-03T11:18:44+08:00",
-        "subject": "[W5][AFREL-005] Integrate reviewed W2 owner envelope"
+        "hash": "018486be9fcc0531366287647a49a9b5f1bb2eaa",
+        "author": "Macbeth02",
+        "authoredAt": "2026-12-02T15:33:21+08:00",
+        "subject": "[Macbeth02][AF-SOLANA-EXECUTOR] Model stock positions, grants and vault settlement"
       }
     ]
   },
   "build": {
     "id": "build",
     "status": "PASS",
-    "startedAt": "2026-10-03T23:25:05.042Z",
-    "finishedAt": "2026-10-03T23:25:06.389Z",
-    "durationMs": 1347,
+    "startedAt": "2026-12-02T09:19:39.625Z",
+    "finishedAt": "2026-12-02T09:19:40.352Z",
+    "durationMs": 727,
     "exitCode": 0,
-    "evidence": ".checks/management/2026-10-03T23-20-58-262Z-385a3a9a79b7/build.log",
-    "commit": "385a3a9a79b7bef31960ee712e590e675ad743a0",
+    "evidence": ".checks/management/2026-12-02T09-17-01-181Z-e60e5c409e86/build.log",
+    "commit": "e60e5c409e86dab45bbcb06e95f3cd25929629aa",
     "source": ".checks/management/latest.json",
-    "observedAt": "2026-10-03T23:25:06.833Z"
+    "observedAt": "2026-12-02T09:19:40.768Z"
   },
   "hackathon": {
     "status": "NOT_STARTED",
     "source": "planning/roadmap.json",
-    "observedAt": "2026-10-03T23:29:41.985Z",
+    "observedAt": "2026-12-02T09:20:33.252Z",
     "gate": {
       "id": "G4",
       "name": "比赛提交",
@@ -2013,7 +2013,7 @@
   "network": {
     "status": "READY",
     "source": "planning/security-boundary.json",
-    "observedAt": "2026-10-03T23:29:41.985Z",
+    "observedAt": "2026-12-02T09:20:33.252Z",
     "chainId": 46630,
     "environment": {
       "allowed": ["local-simulation", "robinhood-chain-testnet"],
@@ -2070,7 +2070,7 @@
   "host": {
     "status": "BLOCKED",
     "source": "docs/management/tasks/B3.md",
-    "observedAt": "2026-10-03T23:29:41.985Z",
+    "observedAt": "2026-12-02T09:20:33.252Z",
     "title": "VERIFY REMOTE ACCESS + SESSION PERSISTENCE",
     "summary": "The user cancelled the experimental remote-development workflow before any external-client\nacceptance. Its temporary project session was removed, and branch-based collaboration replaced\nthe workflow. B3 is intentionally not reported as completed.",
     "links": [
@@ -2080,7 +2080,7 @@
         "kind": "host",
         "status": "READY",
         "source": "docs/management/host",
-        "observedAt": "2026-10-03T23:29:41.985Z"
+        "observedAt": "2026-12-02T09:20:33.252Z"
       },
       {
         "label": "docs/management/host/HOST-SETUP.md",
@@ -2088,7 +2088,7 @@
         "kind": "host",
         "status": "READY",
         "source": "docs/management/host",
-        "observedAt": "2026-10-03T23:29:41.985Z"
+        "observedAt": "2026-12-02T09:20:33.252Z"
       }
     ]
   },
@@ -3190,7 +3190,7 @@
       "kind": "architecture",
       "status": "READY",
       "source": "docs/adr",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/adr/0001-testnet-mvp-scope-and-authority.md",
@@ -3198,7 +3198,7 @@
       "kind": "architecture",
       "status": "READY",
       "source": "docs/adr",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/CI-GATES.md",
@@ -3206,7 +3206,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/DASHBOARD-DIFF-SCAN-2026-09-09.md",
@@ -3214,7 +3214,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/M3-GITHUB-SECURITY-CONFIGURATION.md",
@@ -3222,7 +3222,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/M3-PRIVATE-ORGANIZATION-READINESS-PLAN.md",
@@ -3230,7 +3230,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/PR-CONVERGENCE-2026-09-12.md",
@@ -3238,7 +3238,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/SCANNER-QUALIFICATION.md",
@@ -3246,7 +3246,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/SUPPLY-CHAIN.md",
@@ -3254,7 +3254,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/SUPPLY-DIFF-SCAN-2026-09-08.md",
@@ -3262,7 +3262,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/security/SUPPLY-FIX-2026-09-08.md",
@@ -3270,7 +3270,7 @@
       "kind": "security",
       "status": "READY",
       "source": "docs/security",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/management/host/HOST-BASELINE.md",
@@ -3278,7 +3278,7 @@
       "kind": "host",
       "status": "READY",
       "source": "docs/management/host",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/management/host/HOST-SETUP.md",
@@ -3286,7 +3286,7 @@
       "kind": "host",
       "status": "READY",
       "source": "docs/management/host",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/AF-P1-RWA-AUTOMATA.md",
@@ -3294,7 +3294,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/AF-P2-QUANT-STRATEGY-INTERFACE.md",
@@ -3302,7 +3302,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/ALPHAFORGE-TESTNET-HANDOFF.md",
@@ -3310,7 +3310,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/ALPHAFORGE-VAULT.md",
@@ -3318,7 +3318,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/DEVELOPMENT-TOOLCHAIN-STATUS.md",
@@ -3326,7 +3326,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/DEVELOPMENT-TOOLCHAIN.md",
@@ -3334,7 +3334,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/LOCAL-WORK-SYNC-2026-09-12.md",
@@ -3342,7 +3342,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/M3-CHAIN-ADAPTER.md",
@@ -3350,7 +3350,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-ASSET-WHITELIST-V1.md",
@@ -3358,7 +3358,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-CONTINUOUS-MARKET.md",
@@ -3366,7 +3366,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-HACKATHON-CLOSEOUT.md",
@@ -3374,7 +3374,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-INTEGRATION-ACCEPTANCE.md",
@@ -3382,7 +3382,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-MARKET-DATA.md",
@@ -3390,7 +3390,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-READONLY-RPC.md",
@@ -3398,7 +3398,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-REFERENCE-PAPER-SERVICE.md",
@@ -3406,7 +3406,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-REFERENCE-PAPER.md",
@@ -3414,7 +3414,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-RESEARCH.md",
@@ -3422,7 +3422,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-STAGE-1-ACCEPTANCE.md",
@@ -3430,7 +3430,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-THREE-ASSET-MARKET.md",
@@ -3438,7 +3438,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/QINFRA-UNISWAP-SCOPE.md",
@@ -3446,7 +3446,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/ROBINHOOD-CHAIN.md",
@@ -3454,7 +3454,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/TASK-BOARD.md",
@@ -3462,7 +3462,7 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "label": "docs/THREAT-MODEL.md",
@@ -3470,131 +3470,131 @@
       "kind": "project",
       "status": "READY",
       "source": "docs",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     }
   ],
   "sourceHealth": [
-    { "status": "READY", "source": "planning/roadmap.json", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "planning/risk-register.json", "observedAt": "2026-10-03T23:29:41.985Z" },
+    { "status": "READY", "source": "planning/roadmap.json", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "planning/risk-register.json", "observedAt": "2026-12-02T09:20:33.252Z" },
     {
       "status": "READY",
       "source": "planning/security-boundary.json",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/workers/worker-a.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/workers/worker-b.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/CURRENT-STATUS.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/WORK-QUEUE.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
-    { "status": "READY", "source": "docs/management/DECISIONS.md", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/CHANGELOG.md", "observedAt": "2026-10-03T23:29:41.985Z" },
+    { "status": "READY", "source": "docs/management/DECISIONS.md", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/CHANGELOG.md", "observedAt": "2026-12-02T09:20:33.252Z" },
     {
       "status": "READY",
       "source": "docs/management/tasks/AF-M3-CLOSEOUT.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
-    { "status": "READY", "source": "docs/management/tasks/B1.md", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/tasks/B2.md", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/tasks/B3.md", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/tasks/B4.md", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/tasks/B5.md", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/tasks/B6.md", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/tasks/B7.md", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/tasks/B8.md", "observedAt": "2026-10-03T23:29:41.985Z" },
+    { "status": "READY", "source": "docs/management/tasks/B1.md", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/tasks/B2.md", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/tasks/B3.md", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/tasks/B4.md", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/tasks/B5.md", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/tasks/B6.md", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/tasks/B7.md", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/tasks/B8.md", "observedAt": "2026-12-02T09:20:33.252Z" },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A1.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A2.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A3.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A4.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A5.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A6.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A7.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A8.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/ENV-01.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/LOCAL-DELIVERY-001.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/LOCAL-HISTORY-001.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/M3-01-PARTIAL-ONCHAIN-INTEGRATION.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/M3-01-PHASE1-CLOSEOUT.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/PR-MAINT-001.md",
-      "observedAt": "2026-10-03T23:29:41.985Z"
+      "observedAt": "2026-12-02T09:20:33.252Z"
     },
-    { "status": "READY", "source": "docs/adr", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/security", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs/management/host", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": "docs", "observedAt": "2026-10-03T23:29:41.985Z" },
-    { "status": "READY", "source": ".git", "observedAt": "2026-10-03T23:29:41.985Z" },
+    { "status": "READY", "source": "docs/adr", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/security", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs/management/host", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": "docs", "observedAt": "2026-12-02T09:20:33.252Z" },
+    { "status": "READY", "source": ".git", "observedAt": "2026-12-02T09:20:33.252Z" },
     {
       "status": "READY",
       "source": ".checks/management/latest.json",
-      "observedAt": "2026-10-03T23:25:06.833Z"
+      "observedAt": "2026-12-02T09:19:40.768Z"
     }
   ],
   "dashboardLog": []
