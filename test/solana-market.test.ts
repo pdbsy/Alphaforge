@@ -9,7 +9,21 @@ import {
   TOKEN_PROGRAM,
   SYSTEM_PROGRAM,
 } from '../packages/solana/src/accounts.ts';
-import { applyOrder, balance, initialMarket, vaultOwner, type Order } from '../packages/solana/src/market.ts';
+import {
+  applyOrder,
+  balance,
+  initialMarket,
+  vaultOwner,
+  vaultState,
+  stockAsset,
+  stockReserve,
+  serializeVaults,
+  restoreVaults,
+  upgradeMarket,
+  type Market,
+  type Strategy,
+  type Order,
+} from '../packages/solana/src/market.ts';
 
 const alice = accounts.alice;
 const bob = accounts.bob;
@@ -132,16 +146,140 @@ test('browser checkpoints preserve supplies, claims and paired Vault collateral 
   const { restore } = await import('../tools/solana/market-fixture.ts');
   const state = applyOrder(initialMarket(), claim).state;
   const balances = [...state.balances].map(([key, value]) => [key, value.toString()]);
-  assert.deepEqual(restore(balances, [alice]), state);
-  assert.throws(() => restore(balances, []), /INVALID_CLAIMS/);
-  assert.throws(() => restore(balances, [alice, alice]), /INVALID_CHECKPOINT/);
-  assert.throws(() => restore([...balances, balances[0]], [alice]), /INVALID_CHECKPOINT/);
-  assert.throws(() => restore(balances.slice(1), [alice]), /INVALID_SUPPLY/);
+  const check = (items: unknown, claimed: unknown) =>
+    restore(items, claimed, serializeVaults(state), state.frame);
+  assert.deepEqual(check(balances, [alice]), state);
+  const old = new Map(state.balances);
+  for (const strategy of ['TSLA', 'AMZN'] as const) {
+    old.delete(accountOf(stockReserve(strategy), 'AF-USDC'));
+    old.delete(accountOf(stockReserve(strategy), stockAsset(strategy)));
+  }
+  const legacyBalances = [...old].map(([key, amount]) => [key, amount.toString()]);
+  assert.deepEqual(restore(legacyBalances, [alice]), state);
+  assert.deepEqual(upgradeMarket({ balances: old, claimed: state.claimed }), state);
+  assert.throws(() => restore(balances, [alice]), /INVALID_CHECKPOINT|INVALID_SUPPLY/);
+  assert.throws(() => check(balances, []), /INVALID_CLAIMS/);
+  assert.throws(() => check(balances, [alice, alice]), /INVALID_CHECKPOINT/);
+  assert.throws(() => check([...balances, balances[0]], [alice]), /INVALID_CHECKPOINT/);
+  assert.throws(() => check(balances.slice(1), [alice]), /INVALID_SUPPLY/);
   const walletCash = accountOf(alice, 'AF-USDC');
   const vaultCash = accountOf(vaultOwner(alice, 'AMZN'), 'AF-USDC');
   const unpaired = balances.map(([key, value]) => [
     key,
     key === walletCash ? (BigInt(value!) - 1n).toString() : value,
   ]);
-  assert.throws(() => restore([...unpaired, [vaultCash, '1']], [alice]), /INVALID_VAULT/);
+  assert.throws(() => check([...unpaired, [vaultCash, '1']], [alice]), /INVALID_VAULT/);
+});
+
+function fundedVault(strategy: Strategy) {
+  let state = applyOrder(initialMarket(), claim).state;
+  state = applyOrder(
+    state,
+    strategy === 'AMZN'
+      ? { ...buy, amount: '2' }
+      : { ...buy, strategy, action: 'mint', settlement: 'AF-USDC', amount: '250' },
+  ).state;
+  return applyOrder(state, { ...buy, strategy, action: 'deposit', amount: '200' }).state;
+}
+function execute(
+  state: Market,
+  strategy: Strategy,
+  action: Order['action'],
+  amount: string,
+  extra: Partial<Order> = {},
+) {
+  return applyOrder(state, { ...buy, strategy, action, amount, settlement: 'AF-USDC', ...extra });
+}
+
+for (const strategy of ['TSLA', 'AMZN'] as const) {
+  test(strategy + ' stock settlement isolates PASS, stock, cost basis and realized profit', () => {
+    const base = fundedVault(strategy),
+      vault = vaultOwner(alice, strategy);
+    const entry = execute(base, strategy, 'stockBuy', '200');
+    const shares = strategy === 'TSLA' ? '1' : '2';
+    assert.equal(entry.outputRaw, (BigInt(shares) * 1_000_000n).toString());
+    assert.equal(entry.outputAsset, stockAsset(strategy));
+    assert.equal(balance(entry.state, vault, strategy), 200_000_000n);
+    assert.equal(balance(entry.state, vault, 'AF-USDC'), 0n);
+    assert.equal(vaultState(entry.state, alice, strategy).costBasis, 200_000_000n);
+    assert.equal(balance(entry.state, vaultOwner(bob, strategy), stockAsset(strategy)), 0n);
+    const sale = execute(entry.state, strategy, 'stockSell', shares, { frame: 'rally' }).state;
+    assert.equal(vaultState(sale, alice, strategy).realizedPnl, 40_000_000n);
+    assert.equal(vaultState(sale, alice, strategy).costBasis, 0n);
+    assert.equal(balance(sale, vault, 'AF-USDC'), 240_000_000n);
+    const drawProfit = execute(sale, strategy, 'withdraw', '40').state;
+    assert.equal(balance(drawProfit, vault, strategy), 200_000_000n);
+    const close = execute(drawProfit, strategy, 'close', '0');
+    assert.equal(close.outputRaw, '200000000');
+    assert.equal(balance(close.state, vault, strategy), 0n);
+    assert.equal(vaultState(close.state, alice, strategy).closed, true);
+    assert.throws(() => execute(close.state, strategy, 'deposit', '1'), /VAULT_CLOSED/);
+    assert.deepEqual(restoreVaults(serializeVaults(close.state)), close.state.vaults);
+  });
+}
+test('partial sales prorate cost, open positions restrict principal withdrawals and flat losses release collateral on close', () => {
+  const s = 'AMZN',
+    vault = vaultOwner(alice, s),
+    initial = fundedVault(s);
+  const bought = execute(initial, s, 'stockBuy', '100').state;
+  assert.throws(() => execute(bought, s, 'withdraw', '1'), /OPEN_POSITION/);
+  assert.throws(() => execute(bought, s, 'close', '0'), /OPEN_POSITION/);
+  const partial = execute(bought, s, 'stockSell', '0.4', { frame: 'drawdown' }).state;
+  assert.equal(vaultState(partial, alice, s).costBasis, 60_000_000n);
+  assert.equal(vaultState(partial, alice, s).realizedPnl, -8_000_000n);
+  assert.throws(() => execute(partial, s, 'stockBuy', '1', { frame: 'regular' }), /INVALID_STOCK_FRAME/);
+  const flat = execute(partial, s, 'stockSell', '0.6').state;
+  assert.equal(vaultState(flat, alice, s).realizedPnl, -20_000_000n);
+  assert.equal(balance(flat, vault, s), 200_000_000n);
+  const emptied = execute(flat, s, 'withdraw', '180').state;
+  assert.equal(balance(emptied, vault, s), 20_000_000n);
+  const closed = execute(emptied, s, 'close', '0');
+  assert.equal(closed.outputRaw, '0');
+  assert.equal(balance(closed.state, vault, s), 0n);
+});
+test('delegate authorization checks identity, version, deadline, order and cumulative spend, and owner revoke', () => {
+  const s = 'AMZN',
+    base = fundedVault(s);
+  const grant = {
+    executor: 'bob',
+    expiresAt: '1800000060',
+    maxOrderCashRaw: '50000000',
+    maxTotalBuyCashRaw: '70000000',
+    maxSlippageBps: 100,
+  } as const;
+  const configured = execute(base, s, 'configureExecutor', '0', { grant }).state;
+  const delegated = { actor: 'bob', expectedVersion: '2' } as const;
+  const signedBy = execute(configured, s, 'stockBuy', '40', delegated);
+  const ix = signedBy.instructions[0]!;
+  assert.deepEqual(
+    ix.keys.filter((k) => k.isSigner).map((k) => k.pubkey),
+    [bob],
+  );
+  assert.equal(ix.keys.length, 17);
+  assert.equal(ix.dataHex.slice(0, 2), '02');
+  assert.equal(vaultState(signedBy.state, alice, s).totalBuy, 40_000_000n);
+  assert.throws(() => execute(signedBy.state, s, 'stockBuy', '1', delegated), /STALE_VAULT_VERSION/);
+  assert.throws(() => execute(configured, s, 'stockBuy', '51', delegated), /EXECUTOR_LIMIT/);
+  assert.throws(() => execute(signedBy.state, s, 'stockBuy', '31', { actor: 'bob' }), /EXECUTOR_LIMIT/);
+  assert.throws(
+    () => execute(configured, s, 'stockBuy', '40', { ...delegated, minOutRaw: '390000' }),
+    /RISK_MINIMUM/,
+  );
+  assert.throws(
+    () => execute(configured, s, 'stockBuy', '40', { ...delegated, minOutRaw: '400001' }),
+    /SLIPPAGE/,
+  );
+  assert.throws(
+    () => execute(configured, s, 'stockBuy', '40', { ...delegated, frame: 'rally' }),
+    /EXECUTOR_PERMISSION/,
+  );
+  assert.throws(
+    () => execute(configured, s, 'stockBuy', '40', { ...delegated, deadline: '1799999999' }),
+    /EXPIRED_ORDER/,
+  );
+  assert.throws(() => execute(configured, s, 'withdraw', '1', { actor: 'bob' }), /EXECUTOR_PERMISSION/);
+  const revoked = execute(signedBy.state, s, 'revokeExecutor', '0').state;
+  assert.throws(() => execute(revoked, s, 'stockSell', '0.1', { actor: 'bob' }), /EXECUTOR_PERMISSION/);
+  assert.equal(vaultState(revoked, alice, s).grant, null);
+  assert.deepEqual(restoreVaults(serializeVaults(revoked)), revoked.vaults);
 });
