@@ -132,6 +132,21 @@ test('different source and merge-like commits qualify only through typed Git tre
   }
 });
 
+test('published deployment approval retains its original end and the subsequent gap', () => {
+  const scan = value(findings());
+  const proof = realProof(scan);
+  for (const [date, expected] of [
+    ['2026-10-19T23:59:59.999Z', 'PASS'],
+    ['2026-10-20T00:00:00Z', 'FAIL'],
+    ['2026-12-01T23:59:59.999Z', 'FAIL'],
+  ]) {
+    const result = adjudicate(scan, proof, { observedAt: new Date(date) });
+    assert.equal(result.state, expected, date);
+    assert.equal(result.raw.state, 'FAIL');
+    assert.equal(result.dispositions.length, expected === 'PASS' ? 1 : 0);
+  }
+});
+
 test('replacement objects cannot change historical path proof and invented commit/tree evidence fails', () => {
   const dir = temporaryHistory();
   try {
