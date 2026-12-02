@@ -1,6 +1,7 @@
 import {
   applyOrder,
   initialMarket,
+  upgradeMarket,
   type Market,
   type Order,
 } from '../../../../packages/solana/src/market.ts';
@@ -21,16 +22,49 @@ export interface Book {
 }
 export const emptyBook = (): Book => ({ revision: 0, state: initialMarket(), receipts: [] });
 const table = 'market';
-export function openJournal(): Promise<IDBDatabase> {
+export function openJournal(onBlocked: () => void): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('alphaforge-solana-local-v1', 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(table);
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    const request = indexedDB.open('alphaforge-solana-local-v1', 2);
+    let failure: unknown;
+    request.onblocked = onBlocked;
+    request.onupgradeneeded = (event) => {
+      if (event.oldVersion === 0) {
+        request.result.createObjectStore(table);
+        return;
+      }
+      // An exclusive version upgrade prevents an older tab from overwriting a stock position.
+      const tx = request.transaction!;
+      const store = tx.objectStore(table);
+      const read = store.get('book');
+      read.onsuccess = () => {
+        if (read.result === undefined) return;
+        try {
+          const old: Book = read.result;
+          if (
+            !(old.state?.balances instanceof Map) ||
+            !(old.state.claimed instanceof Set) ||
+            !Number.isSafeInteger(old.revision) ||
+            old.revision < 0 ||
+            !Array.isArray(old.receipts)
+          )
+            throw new Error('INVALID_CHECKPOINT');
+          store.put({ ...old, state: upgradeMarket(old.state) }, 'book');
+        } catch {
+          failure = new Error('INVALID_CHECKPOINT');
+          tx.abort();
+        }
+      };
+    };
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => db.close();
+      resolve(db);
+    };
+    request.onerror = () => reject(failure ?? request.error);
   });
 }
 
-// Revision comparison and both custody legs commit in a single IndexedDB transaction across tabs.
+// Revision comparison and all custody legs commit in a single IndexedDB transaction across tabs.
 export function journal(
   db: IDBDatabase,
   change?: { expected: number; order: Order; computeUnits: number },
