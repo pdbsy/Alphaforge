@@ -19,7 +19,8 @@ export const poolOwner = (strategy: Strategy) => fixtureAddress('pool/' + strate
 
 export function marketInstruction(order: Order, amount: bigint, output: bigint): Instruction {
   const { wallet, strategy, action } = order;
-  if (action === 'deposit' || action === 'withdraw') throw new Error('INVALID_MARKET_OPERATION');
+  if (action !== 'claim' && action !== 'mint' && action !== 'buy' && action !== 'sell')
+    throw new Error('INVALID_MARKET_OPERATION');
   const native = order.settlement === 'SOL' && action !== 'claim';
   const swap = action === 'buy' || action === 'sell';
   const owner = accounts[wallet],

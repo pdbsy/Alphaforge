@@ -2,7 +2,8 @@ import { decodeBase58, encodeBase58, hexlify, sha256, toBeHex, toUtf8Bytes } fro
 
 export const SYSTEM_PROGRAM = '11111111111111111111111111111111';
 export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
-export type Asset = 'SOL' | 'AF-USDC' | 'TSLA' | 'AMZN';
+export type StockAsset = 'STOCK-TSLA' | 'STOCK-AMZN';
+export type Asset = 'SOL' | 'AF-USDC' | 'TSLA' | 'AMZN' | StockAsset;
 export const decimals = (asset: Asset) => (asset === 'SOL' ? 9 : 6);
 
 export function address(value: string): string {

@@ -4,12 +4,33 @@ import { accounts, accountOf, decimals, u64, type Asset, type Instruction } from
 
 import { marketInstruction, poolOwner } from './market-instruction.ts';
 export { poolOwner } from './market-instruction.ts';
-import { vaultInstruction, vaultOwner } from './vault.ts';
-export { vaultOwner } from './vault.ts';
+import { isVaultAction, stockAsset, type VaultAction } from './vault.ts';
+export { vaultOwner, stockAsset, stockReserve, stockFeedAddress, vaultStateAddress } from './vault.ts';
+import {
+  applyVaultOrder,
+  fundStockReserves,
+  serializeVaults,
+  stockFrames,
+  upgradeMarket,
+  type ExecutorGrant,
+  type StockFrameId,
+  type VaultState,
+} from './stock.ts';
+export {
+  restoreVaults,
+  serializeVaults,
+  stockFrame,
+  stockFrames,
+  upgradeMarket,
+  vaultState,
+  type ExecutorGrant,
+  type StockFrameId,
+  type VaultState,
+} from './stock.ts';
 
 export type Strategy = 'TSLA' | 'AMZN';
 export type Wallet = 'alice' | 'bob' | 'launchTester';
-export type Action = 'claim' | 'mint' | 'buy' | 'sell' | 'deposit' | 'withdraw';
+export type Action = 'claim' | 'mint' | 'buy' | 'sell' | VaultAction;
 export interface Order {
   wallet: Wallet;
   strategy: Strategy;
@@ -17,10 +38,17 @@ export interface Order {
   settlement: 'SOL' | 'AF-USDC';
   amount: string;
   minOutRaw?: string;
+  actor?: Wallet;
+  expectedVersion?: string;
+  deadline?: string;
+  frame?: StockFrameId;
+  grant?: ExecutorGrant;
 }
 export interface Market {
   balances: Map<string, bigint>;
   claimed: Set<string>;
+  vaults?: Map<string, VaultState>;
+  frame?: StockFrameId;
 }
 export const CASH = 1_000_000n;
 export const LAMPORTS = 1_000_000_000n;
@@ -46,11 +74,13 @@ export function initialMarket(): Market {
   }
   fund(accounts.issuer, 'TSLA', 500_000n * CASH);
   fund(accounts.allocation, 'AMZN', 500_000n * CASH);
-  return { balances, claimed: new Set() };
+  fundStockReserves(balances);
+  return { balances, claimed: new Set(), vaults: new Map(), frame: 'regular' };
 }
 
 export const inputAsset = (order: Order): Asset => {
   if (order.action === 'buy') return order.settlement;
+  if (order.action === 'stockSell') return stockAsset(order.strategy);
   if (order.action === 'mint' || order.action === 'sell') return order.strategy;
   return 'AF-USDC';
 };
@@ -64,12 +94,27 @@ export function applyOrder(current: Market, order: Order) {
     throw new Error('INVALID_ORDER');
   const { strategy, action, settlement } = order;
   const owner = accounts[order.wallet],
-    pool = poolOwner(strategy),
-    vault = vaultOwner(owner, strategy);
+    pool = poolOwner(strategy);
+  const previous = upgradeMarket(current);
+  const frame = order.frame ?? previous.frame;
+  if (!stockFrames.includes(frame) || stockFrames.indexOf(frame) < stockFrames.indexOf(previous.frame))
+    throw new Error('INVALID_STOCK_FRAME');
+  if (!isVaultAction(action) && order.actor !== undefined && order.actor !== order.wallet)
+    throw new Error('EXECUTOR_PERMISSION');
+  const noAmount = action === 'close' || action === 'configureExecutor' || action === 'revokeExecutor';
   const amount =
-    action === 'claim' ? 1000n * CASH : u64(BigInt(parseUnits(order.amount, decimals(inputAsset(order)))));
-  if (amount === 0n) throw new Error('ZERO_AMOUNT');
-  const state: Market = { balances: new Map(current.balances), claimed: new Set(current.claimed) };
+    action === 'claim'
+      ? 1000n * CASH
+      : noAmount
+        ? 0n
+        : u64(BigInt(parseUnits(order.amount, decimals(inputAsset(order)))));
+  if (!noAmount && amount === 0n) throw new Error('ZERO_AMOUNT');
+  const state = {
+    balances: new Map(previous.balances),
+    claimed: new Set(previous.claimed),
+    vaults: new Map(previous.vaults),
+    frame,
+  };
   const instructions: Instruction[] = [];
   function moveBalance(asset: Asset, from: string, to: string, value: bigint) {
     if (value <= 0n) throw new Error('ZERO_OUTPUT');
@@ -121,20 +166,16 @@ export function applyOrder(current: Market, order: Order) {
       outputAsset = buy ? strategy : settlement;
       break;
     }
-    case 'deposit':
-    case 'withdraw': {
-      const [from, to] = action === 'deposit' ? [owner, vault] : [vault, owner];
-      moveBalance('AF-USDC', from, to, amount);
-      moveBalance(strategy, from, to, amount);
-      instructions.push(vaultInstruction(owner, strategy, action, amount));
-      break;
+    default: {
+      if (!isVaultAction(action)) throw new Error('INVALID_ACTION');
+      const settlement = applyVaultOrder(state, order, action, amount, moveBalance);
+      output = settlement.output;
+      outputAsset = settlement.outputAsset;
+      instructions.push(settlement.instruction);
     }
-    default:
-      throw new Error('INVALID_ACTION');
   }
   if (order.minOutRaw !== undefined && output < u64(unsigned(order.minOutRaw))) throw new Error('SLIPPAGE');
-  if (action !== 'deposit' && action !== 'withdraw')
-    instructions.push(marketInstruction(order, amount, output));
+  if (!isVaultAction(action)) instructions.push(marketInstruction(order, amount, output));
   return { state, instructions, outputRaw: output.toString(), outputAsset };
 }
 
@@ -146,5 +187,7 @@ export function settlementSnapshot(result: ReturnType<typeof applyOrder>) {
     instructions: result.instructions,
     balances: [...result.state.balances].map(([key, value]) => [key, value.toString()]),
     claimed: [...result.state.claimed],
+    vaults: serializeVaults(result.state),
+    frame: result.state.frame,
   };
 }
