@@ -6,30 +6,41 @@ import { installScanner } from '../security/bootstrap.mjs';
 import { buildInventory } from '../security/inputs.mjs';
 import { classifyOSV, decodeReport } from '../security/results.mjs';
 
-await main(import.meta.url, async () => {
-  const before = inspect();
-  assertUnchanged(before, before);
-  const files = [
-    'package-lock.json',
-    'contracts/toolchain.lock.json',
+export function readOsvInventory() {
+  const npmLock = 'package-lock.json';
+  const contractLock = 'contracts/toolchain.lock.json';
+  const coverageLock = 'planning/coverage-instrumentation.package-lock.json';
+  const browserLock = 'planning/coverage-toolchain.lock.json';
+  const pythonLocks = [
     'contracts/requirements-slither.lock',
+    'contracts/requirements-slither-linux-x64.lock',
     'tools/security/requirements-semgrep-darwin-arm64.lock',
     'tools/security/requirements-semgrep-linux-x64.lock',
-    'planning/coverage-instrumentation.package-lock.json',
-    'planning/coverage-toolchain.lock.json',
+    'tools/solana/requirements-svm.txt',
   ];
+  const files = [npmLock, contractLock, coverageLock, browserLock, ...pythonLocks];
   const inputs = Object.fromEntries(files.map((file) => [file, readFileSync(join(root, file), 'utf8')]));
   const inventory = buildInventory({
-    npmLock: JSON.parse(inputs[files[0]]),
-    contractLock: JSON.parse(inputs[files[1]]),
-    pythonLocks: files.slice(2, 5).map((f) => inputs[f]),
-    extraNpmLocks: [{ source: files[5], lock: JSON.parse(inputs[files[5]]) }],
+    npmLock: JSON.parse(inputs[npmLock]),
+    contractLock: JSON.parse(inputs[contractLock]),
+    pythonLocks: pythonLocks.map((source) => ({ source, text: inputs[source] })),
+    extraNpmLocks: [{ source: coverageLock, lock: JSON.parse(inputs[coverageLock]) }],
     browserPackage: {
-      source: `${files[6]}#browser.package`,
-      ...JSON.parse(inputs[files[6]]).browser.package,
+      source: `${browserLock}#browser.package`,
+      ...JSON.parse(inputs[browserLock]).browser.package,
     },
     requireCoverage: true,
   });
+  const inputHashes = Object.fromEntries(
+    files.map((file) => [file, createHash('sha256').update(inputs[file]).digest('hex')]),
+  );
+  return { inventory, inputHashes };
+}
+
+await main(import.meta.url, async () => {
+  const before = inspect();
+  assertUnchanged(before, before);
+  const { inventory, inputHashes } = readOsvInventory();
   const tool = await installScanner('osv');
   try {
     const manifest = join(tool.directory, 'osv-scanner.json'),
@@ -64,9 +75,7 @@ await main(import.meta.url, async () => {
       ...report,
       version: tool.version,
       scannerLockSha256: tool.lockSha256,
-      inputHashes: Object.fromEntries(
-        files.map((f) => [f, createHash('sha256').update(inputs[f]).digest('hex')]),
-      ),
+      inputHashes,
       inventorySha256: createHash('sha256').update(JSON.stringify(inventory.packages)).digest('hex'),
       npmEntries: inventory.npmEntries,
       pythonEntries: inventory.pythonEntries,

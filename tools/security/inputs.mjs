@@ -3,10 +3,13 @@ const canonicalPython = (name) => name.toLowerCase().replace(/[-_.]+/g, '-');
 export function parsePythonLock(text) {
   const packages = [];
   const names = new Set();
-  for (const line of text.split(/\r?\n/).map((s) => s.trim())) {
+  const lines = text.replace(/\\\r?\n(?=[ \t]*--hash=)/g, '').split(/\r?\n/);
+  for (const line of lines.map((s) => s.trim())) {
     if (!line || line.startsWith('#')) continue;
     const match =
-      /^([A-Za-z0-9][A-Za-z0-9_.-]*)==([0-9][A-Za-z0-9.!+_-]*) --hash=sha256:([a-f0-9]{64})$/.exec(line);
+      /^([A-Za-z0-9][A-Za-z0-9_.-]*)==([0-9][A-Za-z0-9.!+_-]*)(?:[ \t]+--hash=sha256:[a-f0-9]{64})+$/.exec(
+        line,
+      );
     if (!match) throw new Error('Python inventory requires exact hash-locked binary packages');
     const name = canonicalPython(match[1]);
     if (names.has(name)) throw new Error('Duplicate Python package pin');
@@ -125,10 +128,13 @@ export function buildInventory({
   }
   if (!npmEntries) throw new Error('Empty npm graph');
   let pythonEntries = 0;
-  for (const text of pythonLocks) {
+  for (const lock of pythonLocks) {
+    const { text, source } = typeof lock === 'string' ? { text: lock, source: 'python-lock' } : lock;
+    if (typeof text !== 'string' || typeof source !== 'string' || !source)
+      throw new Error('Missing Python inventory source');
     const graph = parsePythonLock(text);
     pythonEntries += graph.length;
-    for (const packageValue of graph) add(packageValue, 'python-lock');
+    for (const packageValue of graph) add(packageValue, source);
   }
   if (
     !version.test(contractLock.openzeppelin?.version ?? '') ||
