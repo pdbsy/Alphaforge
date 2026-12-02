@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-// Exact scope of the user's 2026-10-01 admission; changing this requires a new review.
+// The 2026-12-02 renewal covers the same three artifacts as the original 2026-10-01 admission.
+const reviewExpiry = '2027-03-02T00:00:00Z';
 const approved = {
   UniswapV3Factory: [
     '@uniswap/v3-core',
@@ -32,7 +33,7 @@ export function validateV3Artifact(entry, text) {
   if (!Number.isFinite(Date.parse(entry.expiresAt)) || Date.parse(entry.expiresAt) <= Date.now())
     throw new Error('V3_ARTIFACT_EXPIRED');
   if (
-    entry.expiresAt !== '2026-11-01T00:00:00Z' ||
+    entry.expiresAt !== reviewExpiry ||
     JSON.stringify([
       entry.package,
       entry.version,
@@ -69,7 +70,7 @@ export async function checkV3Artifacts() {
   if (
     manifest.schemaVersion !== 1 ||
     manifest.artifacts.length !== 3 ||
-    manifest.expiresAt !== '2026-11-01T00:00:00Z' ||
+    manifest.expiresAt !== reviewExpiry ||
     manifest.approvalRef !== 'docs/specs/AF-TESTNET-DEPENDENCY-REVIEW.md'
   )
     throw new Error('V3_MANIFEST');
