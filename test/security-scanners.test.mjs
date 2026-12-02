@@ -733,12 +733,39 @@ test('artifact download stream enforces origin, size and hash before atomically 
   );
 });
 
+test('both Semgrep wheelhouses pin the same reviewed dependency releases and their platform hashes', () => {
+  const root = new URL('../', import.meta.url);
+  const { semgrep } = JSON.parse(readFileSync(new URL('planning/security-scanners.lock.json', root), 'utf8'));
+  const reviewed = {
+    certifi: '2026.10.18',
+    mcp: '1.30.0',
+    'opentelemetry-api': '1.45.2',
+    wcmatch: '11.2',
+  };
+  const graphs = Object.values(semgrep.platforms).map((platform) => {
+    const requirements = readFileSync(new URL(platform.requirements, root), 'utf8');
+    verifyBytes(Buffer.from(requirements), platform.requirementsSha256);
+    const packages = parsePythonLock(requirements);
+    const lines = new Set(requirements.trim().toLowerCase().split('\n'));
+    for (const filename of platform.wheelFiles) {
+      const wheel = semgrep.wheels[filename];
+      assert.ok(lines.delete(`${wheel.name.toLowerCase()}==${wheel.version} --hash=sha256:${wheel.sha256}`));
+    }
+    assert.equal(lines.size, 0);
+    const versions = Object.fromEntries(packages.map(({ name, version }) => [name, version]));
+    for (const [name, version] of Object.entries(reviewed)) assert.equal(versions[name], version);
+    return versions;
+  });
+  assert.equal(graphs.length, 2);
+  assert.deepEqual(graphs[0], graphs[1]);
+});
+
 test('AlphaForge wheel provenance refuses arbitrary recipes, nested sources and mislabeled builds', () => {
   const filename = 'semgrep-1.177.0-py3-none-any.whl';
   const source = { name: 'semgrep', version: '1.177.0', filename, sha256: 'a'.repeat(64) };
   const derived = {
     ...source,
-    filename: filename.replace('1.177.0-', '1.177.0-1alphaforge2-'),
+    filename: filename.replace('1.177.0-', '1.177.0-1alphaforge3-'),
     sha256: 'b'.repeat(64),
     derivedFrom: filename,
   };
@@ -746,10 +773,10 @@ test('AlphaForge wheel provenance refuses arbitrary recipes, nested sources and 
     version: '1.177.0',
     wheels: { [filename]: source },
     dependencyPatch: {
-      buildId: 'AlphaForge-Semgrep-1.177.0-pyjwt-2.15-patch2',
+      buildId: 'AlphaForge-Semgrep-1.177.0-dependencies-patch3',
       recipe: 'tools/security/patch_semgrep.py',
       recipeSha256: 'c'.repeat(64),
-      patch: 'tools/security/semgrep-pyjwt.patch',
+      patch: 'tools/security/semgrep-dependencies.patch',
       patchSha256: 'd'.repeat(64),
     },
   };

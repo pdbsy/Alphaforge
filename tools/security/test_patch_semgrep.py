@@ -19,7 +19,9 @@ def digest(data):
 
 def fixture(path, change=None):
     files = {
-        METADATA: b"Metadata-Version: 2.4\nName: semgrep\nVersion: 1.177.0\nRequires-Dist: pyjwt[crypto]~=2.13.0\nRequires-Dist: other==1.0\n",
+        METADATA: (b"Metadata-Version: 2.4\nName: semgrep\nVersion: 1.177.0\n"
+                   + b"".join(b"Requires-Dist: " + old + b"\n" for old, _ in patch_semgrep.REQUIREMENTS.values())
+                   + b"Requires-Dist: other==1.0\n\nDescription preserves Requires-Dist: mcp==1.29.0\n"),
         "semgrep-1.177.0.dist-info/WHEEL": b"Wheel-Version: 1.0\n",
         "semgrep-1.177.0.data/purelib/semgrep/bin/semgrep-core": b"native fixture\x00\xff",
         "semgrep-1.177.0.dist-info/licenses/LICENSE": b"preserved license",
@@ -61,7 +63,10 @@ class DerivationTests(unittest.TestCase):
                 if name not in (METADATA, RECORD):
                     self.assertEqual(source.read(name), derived.read(name))
                 self.assertEqual(source.getinfo(name).external_attr, derived.getinfo(name).external_attr)
-            self.assertEqual(derived.read(METADATA), source.read(METADATA).replace(b"~=2.13.0", b"~=2.15.0"))
+            expected, boundary, description = source.read(METADATA).partition(b"\n\n")
+            for old, new in patch_semgrep.REQUIREMENTS.values():
+                expected = expected.replace(b"Requires-Dist: " + old, b"Requires-Dist: " + new)
+            self.assertEqual(derived.read(METADATA), expected + boundary + description)
             for name, value, size in csv.reader(io.StringIO(derived.read(RECORD).decode())):
                 if name == RECORD:
                     self.assertEqual((value, size), ("", ""))

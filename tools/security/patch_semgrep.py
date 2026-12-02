@@ -1,7 +1,7 @@
-"""AlphaForge dependency patch 2: Semgrep 1.177.0 metadata only.
+"""AlphaForge dependency patch 3: Semgrep 1.177.0 metadata only.
 
 Retains the upstream distribution version and all source/native/license bytes.
-The distinct 1alphaforge2 wheel build tag and repository lock identify this
+The distinct 1alphaforge3 wheel build tag and repository lock identify this
 modified distribution. ZIP_STORED avoids host-dependent compression output.
 """
 import base64
@@ -17,13 +17,43 @@ import zipfile
 
 METADATA = "semgrep-1.177.0.dist-info/METADATA"
 RECORD = "semgrep-1.177.0.dist-info/RECORD"
-OLD = b"Requires-Dist: pyjwt[crypto]~=2.13.0\n"
-NEW = b"Requires-Dist: pyjwt[crypto]~=2.15.0\n"
+# All replacements are restricted to these exact upstream metadata headers.
+REQUIREMENTS = {
+    b"mcp": (b"mcp==1.29.0", b"mcp==1.30.0"),
+    b"opentelemetry-api": (b"opentelemetry-api~=1.37.0", b"opentelemetry-api==1.45.2"),
+    b"opentelemetry-sdk": (b"opentelemetry-sdk~=1.37.0", b"opentelemetry-sdk==1.45.2"),
+    b"opentelemetry-exporter-otlp-proto-http": (b"opentelemetry-exporter-otlp-proto-http~=1.37.0", b"opentelemetry-exporter-otlp-proto-http==1.45.2"),
+    b"opentelemetry-instrumentation-requests": (b"opentelemetry-instrumentation-requests~=0.58b0", b"opentelemetry-instrumentation-requests==0.66b2"),
+    b"opentelemetry-instrumentation-threading": (b"opentelemetry-instrumentation-threading~=0.58b0", b"opentelemetry-instrumentation-threading==0.66b2"),
+    b"pyjwt": (b"pyjwt[crypto]~=2.13.0", b"pyjwt[crypto]~=2.15.0"),
+    b"wcmatch": (b"wcmatch~=8.3", b"wcmatch==11.2"),
+}
 MAX_BYTES = 512 * 1024 * 1024
 
 
 def record_hash(data):
     return "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+
+
+def patch_metadata(metadata):
+    headers, boundary, description = metadata.partition(b"\n\n")
+    lines = headers.split(b"\n")
+    seen = set()
+    for index, line in enumerate(lines):
+        match = re.match(br"Requires-Dist:\s*([a-z0-9_.-]+)", line, re.IGNORECASE)
+        if not match:
+            continue
+        name = re.sub(br"[-_.]+", b"-", match[1].lower())
+        if name not in REQUIREMENTS:
+            continue
+        original, replacement = REQUIREMENTS[name]
+        if name in seen or line != b"Requires-Dist: " + original:
+            raise ValueError("Ambiguous or changed authorized dependency")
+        lines[index] = b"Requires-Dist: " + replacement
+        seen.add(name)
+    if seen != REQUIREMENTS.keys():
+        raise ValueError("Missing authorized dependency")
+    return b"\n".join(lines) + boundary + description
 
 
 def build_wheel(source, destination, source_sha256):
@@ -51,9 +81,7 @@ def build_wheel(source, destination, source_sha256):
         if METADATA not in names or RECORD not in names:
             raise ValueError("Missing official wheel metadata")
         metadata = archive.read(METADATA)
-        dependencies = [line for line in metadata.splitlines() if re.match(br"Requires-Dist: pyjwt(?:\[|[ >=~!])", line, re.IGNORECASE)]
-        if metadata.count(OLD) != 1 or dependencies != [OLD.rstrip(b"\n")]:
-            raise ValueError("Ambiguous or changed authorized dependency")
+        updated_metadata = patch_metadata(metadata)
         if b"Name: semgrep\n" not in metadata or b"Version: 1.177.0\n" not in metadata:
             raise ValueError("Unexpected upstream identity")
         rows = list(csv.reader(io.StringIO(archive.read(RECORD).decode("utf-8"))))
@@ -79,7 +107,7 @@ def build_wheel(source, destination, source_sha256):
                     for entry in sorted(entries, key=lambda value: value.filename):
                         if entry.filename == RECORD:
                             continue
-                        data = metadata.replace(OLD, NEW) if entry.filename == METADATA else archive.read(entry)
+                        data = updated_metadata if entry.filename == METADATA else archive.read(entry)
                         info = zipfile.ZipInfo(entry.filename, (1980, 1, 1, 0, 0, 0))
                         info.create_system = 3
                         info.external_attr = entry.external_attr
