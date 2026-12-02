@@ -61,6 +61,6 @@ shasum -a 256 .checks/solana-market/alphaforge_market.so .checks/solana-vault/al
 
 ## 发行记录
 
-将输出日志、命令退出码、实际 OS/CPU、Node/npm/Python/Chrome 版本、源提交和 tree、两个 ELF 摘要交给总控。用该源提交建立 C → R → S，独立复核由验收岗位在自己的克隆运行。CI 调用同一入口；GitHub 托管结果须引用实际 workflow run、job 和 checkout SHA。原有工程必需检查继续按仓库流程执行。
+将输出日志、命令退出码、实际 OS/CPU、Node/npm/Python/Chrome 版本、源提交和 tree、两个 ELF 摘要交给总控。用该源提交建立 C → R → S，独立复核由验收岗位在自己的克隆运行。Engineering checks 的 `contracts-m3-macos` 在 macos-15 上复用固定的 CPython 3.12.9，在原生合约检查通过后调用同一入口。该工作流订阅全部 pull request 和 merge group。GitHub 托管结果须引用实际 workflow run、job 和 checkout SHA。原有工程必需检查继续按仓库流程执行。
 
 构建摘要和 VM 装载摘要须来自同一候选。若 VM 返回 `unexpected vault program image`，核对当前源是否同时包含 Vault C/构建器和匹配的 VM 适配器。缺少工具或固定输入时记录 BLOCKED；已运行的检查按退出码记录，后续未经执行的检查记录 NOT_RUN。

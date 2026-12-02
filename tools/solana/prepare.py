@@ -33,6 +33,8 @@ def check_host():
         "cpython", (3, 12, 9), "Darwin", "arm64"
     ):
         raise SystemExit("Native SBF tools require CPython 3.12.9 on Apple Silicon macOS")
+    if subprocess.check_output(["node", "-p", "process.arch"], text=True).strip() != "arm64":
+        raise SystemExit("Native Solana checks require arm64 Node")
     package = json.loads((ROOT / "package.json").read_text())
     for tool, expected in [
         ("node", "v" + (ROOT / ".node-version").read_text().strip()),
