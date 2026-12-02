@@ -10,7 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 PROGRAM = ROOT / "programs/solana-vault"
 OUTPUT = ROOT / ".checks/solana-vault/alphaforge_vault.so"
-EXPECTED_IMAGE = "a1d2b25fff9ebdf096a65de355056241201fb102917d26317dea9ffa50e2a442"
+EXPECTED_IMAGE = "6540b0d01bd32df1858cbdc727696477b09a1c6fb8969ea03ffe6583e9d26035"
 SDK_FILES = ["sbf.ld"] + [
     f"inc/sol/{name}.h" for name in ("constants", "types", "pubkey", "entrypoint", "cpi", "deserialize")
 ]
@@ -51,7 +51,8 @@ def build():
         if sdk_hash.hexdigest() != "13b234bc2598095bf9071fdcaeb1be533721a6e6b0376e86d308815bde99726d":
             raise ValueError("unexpected SDK headers or linker script")
         keys = {name: hashlib.sha256(("AlphaForge/Solana/mock/v1/mint/" + asset).encode()).digest()
-                for name, asset in [("CASH", "AF-USDC"), ("TSLA", "TSLA"), ("AMZN", "AMZN")]}
+                for name, asset in [("CASH", "AF-USDC"), ("TSLA", "TSLA"), ("AMZN", "AMZN"),
+                                    ("STOCK_TSLA", "STOCK-TSLA"), ("STOCK_AMZN", "STOCK-AMZN")]}
         keys["TOKEN"] = bytes.fromhex("06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9")
         (dest / "fixture_mints.h").write_text("".join(
             "static const SolPubkey %s_ID = {{%s}};\n" % (name, ",".join(map(str, key))) for name, key in keys.items()))
