@@ -39,11 +39,11 @@
     "officialSource": "https://github.com/crytic/slither/releases/tag/0.11.3",
     "index": "https://pypi.org/project/slither-analyzer/0.11.3/",
     "requirements": "requirements-slither.lock",
-    "requirementsSha256": "a4d9d1525cc356b23898d39f1d09c99f7f9a78ca6974b6eaa51fb765715bd50c",
+    "requirementsSha256": "ec2cfb0129ceeea704301b956de639fd176f7c4fc9bde6cfa7afe4f25984136c",
     "platform": "CPython 3.12 / macOS arm64; 47 exact binary wheels",
     "cryticCompile": "0.3.11",
     "wheelManifest": "slither-darwin-arm64-wheels.json",
-    "wheelManifestSha256": "75f9c90bc5e3b558b6848e58cbdc0d7f3d965a514d5c8de9e8f1e95f2e9ed276"
+    "wheelManifestSha256": "5ae79ddf71c3c34e7835dbec309e53fc2e15fe22b897ff87c734a665ca5d0b75"
   },
   "compilerSettings": {
     "evmVersion": "paris",
@@ -85,11 +85,11 @@
         "officialSource": "https://github.com/crytic/slither/releases/tag/0.11.3",
         "index": "https://pypi.org/project/slither-analyzer/0.11.3/",
         "requirements": "requirements-slither-linux-x64.lock",
-        "requirementsSha256": "f745322023616e2d48225179b7c2ee2677775cb09eded489a76bf0d900f5e19f",
+        "requirementsSha256": "b33362625248f507e67da53331cdc26224072438e1d56b0f9d6777142af867d2",
         "platform": "CPython 3.12.9 / Linux x86_64 glibc>=2.28; 47 exact binary wheels",
         "cryticCompile": "0.3.11",
         "wheelManifest": "slither-linux-x64-wheels.json",
-        "wheelManifestSha256": "f103a543c0549ea01ce22369d53c1a549a70ccfcf92e71c4a0bb895b9c8187b9"
+        "wheelManifestSha256": "fcd671850c31381d6fb6a22f472d1118e953ec66cf4a3281266f8f48fc5c011d"
       }
     }
   }
