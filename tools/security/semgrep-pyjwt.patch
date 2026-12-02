@@ -1,5 +1,0 @@
---- upstream/semgrep-1.177.0.dist-info/METADATA
-+++ alphaforge/semgrep-1.177.0.dist-info/METADATA
-@@
--Requires-Dist: pyjwt[crypto]~=2.13.0
-+Requires-Dist: pyjwt[crypto]~=2.15.0
