@@ -1,0 +1,184 @@
+import { lstatSync } from 'node:fs';
+import { CANONICAL_REPOSITORY, hostedRepositoryMatches } from './environment/policy.mjs';
+
+export const SOLANA_INTEGRATION = Object.freeze({
+  branch: 'macbeth01/AF-SOLANA-MARKET',
+  task: 'AF-SOLANA-MARKET',
+  base: 'df7d200e09a31551180ff106d160f3b4ba897b7a',
+  previous: 'b6501ff87f4bd75ce31ed992128c54b4ed072b99',
+  manifest: 'docs/management/agents/integrations/AF-SOLANA-MARKET.json',
+});
+const profile = SOLANA_INTEGRATION;
+const sourceAgents = ['Macbeth02', 'Macbeth03', 'Macbeth04', 'Macbeth06', 'Macbeth07', 'Macbeth08'];
+const stackedOn = { Macbeth04: 'Macbeth02', Macbeth07: 'Macbeth02', Macbeth08: 'Macbeth03' };
+const historicalTasks = new Map([
+  ['018486be9fcc0531366287647a49a9b5f1bb2eaa', ['Macbeth02', 'AF-SOLANA-EXECUTOR']],
+  ['9c0cdbed1c30a80f17c7387a4e60d2d98b913b23', ['Macbeth03', 'AF-SOLANA-STOCK']],
+]);
+const fullSha = (sha) => typeof sha === 'string' && /^[0-9a-f]{40}$/.test(sha);
+const lines = (value) => value.split('\n').filter(Boolean);
+function requireProof(condition, reason) {
+  if (!condition) throw new Error(`Solana integration identity rejected: ${reason}`);
+}
+
+export function hasSolanaManifest(read, head) {
+  return read('ls-tree', '--name-only', head, '--', profile.manifest) === profile.manifest;
+}
+
+function registeredSources(manifest) {
+  requireProof(
+    manifest.schema_version === 1 &&
+      manifest.repository === CANONICAL_REPOSITORY &&
+      ['branch', 'task', 'base', 'previous'].every((key) => manifest[key] === profile[key]) &&
+      Array.isArray(manifest.sources) &&
+      manifest.sources.length === sourceAgents.length,
+    'fixed manifest identity and source roles required',
+  );
+  const owners = new Map();
+  const tips = new Map();
+  for (const source of manifest.sources) {
+    requireProof(
+      sourceAgents.includes(source?.agent) &&
+        !tips.has(source.agent) &&
+        Array.isArray(source.commits) &&
+        source.commits.length >= 1,
+      'invalid or repeated source role',
+    );
+    for (const sha of source.commits) {
+      requireProof(fullSha(sha) && !owners.has(sha), 'source SHA must be exact and unique');
+      owners.set(sha, source.agent);
+    }
+    tips.set(source.agent, source.commits.at(-1));
+  }
+  return { owners, tips };
+}
+
+function verifyRecord(read, sha, agent) {
+  const history = historicalTasks.get(sha);
+  requireProof(!history || history[0] === agent, 'historical source owner mismatch');
+  const task = history?.[1] ?? profile.task;
+  const fields = read('show', '-s', '--format=%an%x00%ae%x00%s%x00%b', sha).split('\0');
+  const [author, email, subject, body] = fields;
+  requireProof(
+    fields.length === 4 && author === agent && email === `${agent.toLowerCase()}@local.invalid`,
+    'source author mismatch',
+  );
+  const prefix = `[${agent}][${task}] `;
+  requireProof(
+    subject.startsWith(prefix) &&
+      subject.slice(prefix.length).trim() &&
+      (subject.match(/\[(?:Macbeth\d\d|(?:AF|M3)-[^\]]+)\]/gi) ?? []).length === 2,
+    'source subject mismatch',
+  );
+  for (const [label, expected] of [
+    ['Agent-ID', agent],
+    ['Task-ID', task],
+  ]) {
+    const records = body
+      .split(/\r?\n/)
+      .filter((line) => line.toLowerCase().startsWith(label.toLowerCase() + ':'));
+    requireProof(records.length === 1 && records[0] === `${label}: ${expected}`, 'source trailer mismatch');
+  }
+}
+
+// Each declared object must occur on its owner's original source chain. The
+// manager's first-parent chain imports those objects via real second parents.
+export function verifySolanaIntegration({ git, branch, head, base, prTitle = null, pull = null }) {
+  const read = (...args) => git('--no-replace-objects', ...args);
+  requireProof(
+    branch === profile.branch && fullSha(head) && base === profile.base,
+    'fixed branch and base required',
+  );
+  requireProof(
+    prTitle === null || /^\[Macbeth01\]\[AF-SOLANA-MARKET\]\s+\S/.test(prTitle),
+    'PR title mismatch',
+  );
+  if (pull) {
+    requireProof(
+      pull.title === prTitle &&
+        typeof prTitle === 'string' &&
+        pull.head?.ref === branch &&
+        pull.head?.sha === head &&
+        pull.base?.ref === 'master' &&
+        pull.base?.sha === base &&
+        [pull.head, pull.base].every(
+          ({ repo }) =>
+            repo?.full_name === CANONICAL_REPOSITORY && hostedRepositoryMatches(repo.full_name, repo.id),
+        ),
+      'canonical same-repository PR required',
+    );
+  }
+  const origin = read('remote', 'get-url', 'origin');
+  requireProof(
+    [
+      `https://github.com/${CANONICAL_REPOSITORY}`,
+      `https://github.com/${CANONICAL_REPOSITORY}.git`,
+      `git@github.com:${CANONICAL_REPOSITORY}.git`,
+    ].includes(origin),
+    'canonical origin required',
+  );
+  requireProof(
+    read('rev-parse', '--verify', 'refs/remotes/origin/master^{commit}') === base,
+    'origin/master moved from fixed base',
+  );
+  requireProof(
+    !process.env.GIT_GRAFT_FILE &&
+      read('rev-parse', '--is-shallow-repository') === 'false' &&
+      !read('for-each-ref', '--format=%(refname)', 'refs/replace'),
+    'complete original history required',
+  );
+  try {
+    lstatSync(read('rev-parse', '--path-format=absolute', '--git-path', 'info/grafts'));
+    requireProof(false, 'grafted history rejected');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  read('merge-base', '--is-ancestor', base, profile.previous);
+  read('merge-base', '--is-ancestor', profile.previous, head);
+  const serialized = read('show', `${head}:${profile.manifest}`);
+  requireProof(Buffer.byteLength(serialized) <= 65536, 'oversized source manifest');
+  const manifest = JSON.parse(serialized);
+  const { owners, tips } = registeredSources(manifest);
+  const managerChain = lines(
+    read('rev-list', '--reverse', '--first-parent', '--parents', `${profile.previous}..${head}`),
+  );
+  const importedTips = new Set();
+  let lastManager = profile.previous;
+  for (const row of managerChain) {
+    const [sha, first, second, ...extra] = row.split(' ');
+    requireProof(
+      first === lastManager && !extra.length && !owners.has(sha),
+      'invalid manager first-parent history',
+    );
+    verifyRecord(read, sha, 'Macbeth01');
+    if (second) {
+      requireProof(owners.has(second) && !importedTips.has(second), 'unregistered or repeated merge parent');
+      importedTips.add(second);
+    }
+    lastManager = sha;
+  }
+  requireProof(lastManager === head, 'missing manager history');
+  for (const [agent, sha] of tips) requireProof(importedTips.has(sha), `missing manager merge for ${agent}`);
+  // Checking the immediate parent of every single-parent source object also
+  // proves there are no unregistered or unrelated commits inside a side branch.
+  for (const source of manifest.sources) {
+    let previous;
+    for (const sha of source.commits) {
+      const [record, parent, ...otherParents] = read('rev-list', '--parents', '-1', sha).split(' ');
+      requireProof(
+        record === sha &&
+          !otherParents.length &&
+          (previous
+            ? parent === previous
+            : parent === profile.previous ||
+              (owners.has(parent) && owners.get(parent) === stackedOn[source.agent])),
+        'source is not on the registered owner or dependency chain',
+      );
+      verifyRecord(read, sha, source.agent);
+      previous = sha;
+    }
+  }
+  const historical = lines(read('rev-list', `${base}..${profile.previous}`)).length;
+  const manager = managerChain.length + historical;
+  return { skipped: false, verified: manager + owners.size, imported: owners.size, manager };
+}

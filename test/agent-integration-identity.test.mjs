@@ -65,6 +65,7 @@ function fixture(t, profile = { branch, task: 'AF-M3-CLOSEOUT', title }) {
     'agent-identity-set.mjs',
     'check-agent-identity.mjs',
     'preserved-source-identity.mjs',
+    'solana-integration-identity.mjs',
     'environment/policy.mjs',
     'agent-integration-identity.mjs',
   ]) {
@@ -770,4 +771,162 @@ test('release history rejects environment substitution of an identical external 
     assert.equal(result.status, 2, result.stderr);
     assert.match(result.stdout, /UNMODIFIED_GIT_CONTEXT_REQUIRED/);
   }
+});
+
+test('Solana integration binds original objects, stacked roles, manager parents, and the hosted PR to the fixed base', async (t) => {
+  const { SOLANA_INTEGRATION: profile, verifySolanaIntegration } =
+    await import('../tools/solana-integration-identity.mjs');
+  const { FAIR_LAUNCH_IMPORT, verifyPreservedHostedFollowup, verifyPreservedIntegrationAnchor } =
+    await import('../tools/preserved-source-identity.mjs');
+  const source = fileURLToPath(new URL('../', import.meta.url));
+  const root = mkdtempSync(join(tmpdir(), 'af-solana-identity-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const objects = execFileSync('git', ['rev-parse', '--path-format=absolute', '--git-path', 'objects'], {
+    cwd: source,
+    encoding: 'utf8',
+  }).trim();
+  const env = {
+    ...process.env,
+    GIT_CONFIG_NOSYSTEM: '1',
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_ALTERNATE_OBJECT_DIRECTORIES: objects,
+  };
+  const git = (...args) =>
+    execFileSync('git', args, { cwd: root, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  git('init', '-q');
+  git('remote', 'add', 'origin', 'https://github.com/pdbsy/Alphaforge.git');
+  git('update-ref', 'refs/remotes/origin/master', profile.base);
+  git(
+    'update-ref',
+    `refs/remotes/origin/${FAIR_LAUNCH_IMPORT.branch}`,
+    FAIR_LAUNCH_IMPORT.integration.sourceHead,
+  );
+  const tree = git('rev-parse', profile.previous + '^{tree}');
+  git('read-tree', tree);
+  const record = (agent, parents, label, { treeId = tree, author = agent, task = profile.task } = {}) =>
+    git(
+      '-c',
+      'user.name=' + author,
+      '-c',
+      'user.email=' + author.toLowerCase() + '@local.invalid',
+      'commit-tree',
+      treeId,
+      ...parents.flatMap((p) => ['-p', p]),
+      '-m',
+      `[${agent}][${task}] ${label}`,
+      '-m',
+      `Agent-ID: ${agent}\nTask-ID: ${task}`,
+    );
+  const sourceCommits = new Map();
+  for (const [role, parentRole] of [[2], [3], [4, 2], [6], [7, 2], [8, 3]]) {
+    const agent = 'Macbeth0' + role;
+    sourceCommits.set(agent, [
+      record(agent, [sourceCommits.get('Macbeth0' + parentRole)?.[0] ?? profile.previous], 'Source'),
+    ]);
+  }
+  const two = sourceCommits.get('Macbeth02');
+  two.push(record('Macbeth02', [two[0]], 'Second batch'));
+  const manifest = {
+    schema_version: 1,
+    repository: 'pdbsy/Alphaforge',
+    branch: profile.branch,
+    task: profile.task,
+    base: profile.base,
+    previous: profile.previous,
+    sources: [...sourceCommits].map(([agent, commits]) => ({ agent, commits })),
+  };
+  const merge = (first, second) => record('Macbeth01', [first, second], 'Integrate source');
+  let manager = profile.previous;
+  for (const commits of sourceCommits.values()) manager = merge(manager, commits[0]);
+  const initialMerges = manager;
+  manager = merge(manager, two[1]);
+  const seal = (value, parent = manager) => {
+    mkdirSync(join(root, 'docs/management/agents/integrations'), { recursive: true });
+    writeFileSync(join(root, profile.manifest), JSON.stringify(value));
+    git('add', '--', profile.manifest);
+    return record('Macbeth01', [parent], 'Pin source commits', { treeId: git('write-tree') });
+  };
+  const head = seal(manifest);
+  const options = { git, branch: profile.branch, base: profile.base, head };
+  const verify = (value) => verifySolanaIntegration({ ...options, ...value });
+  assert.deepEqual(verify(), { skipped: false, verified: 18, imported: 7, manager: 11 });
+  assert.equal(
+    verifyPreservedIntegrationAnchor(FAIR_LAUNCH_IMPORT, { head, git }).integrationHead,
+    FAIR_LAUNCH_IMPORT.integration.commit,
+  );
+  for (const value of [
+    { ...manifest, base: profile.previous },
+    { ...manifest, previous: profile.base },
+    { ...manifest, sources: manifest.sources.slice(1) },
+    {
+      ...manifest,
+      sources: manifest.sources.map((s) => (s.agent === 'Macbeth02' ? { ...s, commits: [two[1]] } : s)),
+    },
+    {
+      ...manifest,
+      sources: manifest.sources.map((s) => (s.agent === 'Macbeth08' ? { ...s, commits: two } : s)),
+    },
+    {
+      ...manifest,
+      sources: manifest.sources.map((s) => (s.agent === 'Macbeth06' ? { ...s, agent: 'Macbeth05' } : s)),
+    },
+  ])
+    assert.throws(() => verify({ head: seal(value) }), /Solana integration identity rejected/);
+  assert.throws(() => verify({ head: seal(manifest, initialMerges) }), /missing manager merge/);
+  for (const [description, parent, metadata] of [
+    ['Unregistered dependency', sourceCommits.get('Macbeth04')[0], {}],
+    ['Incorrect author', profile.previous, { author: 'Macbeth05' }],
+    ['Unregistered task', profile.previous, { task: 'AF-SOLANA-STOCK' }],
+  ]) {
+    const replacement = record('Macbeth08', [parent], description, metadata);
+    const altered = {
+      ...manifest,
+      sources: manifest.sources.map((s) => (s.agent === 'Macbeth08' ? { ...s, commits: [replacement] } : s)),
+    };
+    const graph = [...sourceCommits]
+      .filter(([agent]) => agent !== 'Macbeth08')
+      .reduce((tip, [, commits]) => merge(tip, commits.at(-1)), profile.previous);
+    assert.throws(
+      () => verify({ head: seal(altered, merge(graph, replacement)) }),
+      /source is not|source author mismatch|source subject mismatch/,
+    );
+  }
+  const repo = { full_name: manifest.repository, id: 1359073455 };
+  const pull = {
+    title: '[Macbeth01][AF-SOLANA-MARKET] Ship the release',
+    head: { ref: profile.branch, sha: head, repo },
+    base: { ref: 'master', sha: profile.base, repo },
+  };
+  assert.throws(
+    () => verify({ prTitle: pull.title, pull: { ...pull, head: { ...pull.head, sha: profile.previous } } }),
+    /canonical same-repository/,
+  );
+  const synthetic = record('Macbeth01', [profile.base, head], 'PR merge', {
+    treeId: git('rev-parse', head + '^{tree}'),
+  });
+  git('update-ref', 'HEAD', synthetic);
+  git('update-ref', 'refs/remotes/pull/13/merge', synthetic);
+  git('update-ref', 'refs/remotes/origin/' + profile.branch, head);
+  const event = { number: 13, repository: repo, pull_request: pull };
+  const environment = {
+    GITHUB_ACTIONS: 'true',
+    GITHUB_EVENT_NAME: 'pull_request',
+    GITHUB_REF: 'refs/pull/13/merge',
+    GITHUB_REPOSITORY: manifest.repository,
+    GITHUB_REPOSITORY_ID: String(repo.id),
+    GITHUB_SHA: synthetic,
+    GITHUB_HEAD_REF: profile.branch,
+    GITHUB_BASE_REF: 'master',
+  };
+  assert.equal(
+    verifyPreservedHostedFollowup(FAIR_LAUNCH_IMPORT, { environment, event, head: synthetic, git }).ordinary
+      .imported,
+    7,
+  );
+  assert.equal(
+    verifyPreservedIntegrationAnchor(FAIR_LAUNCH_IMPORT, { head: synthetic, git }).integrationHead,
+    FAIR_LAUNCH_IMPORT.integration.commit,
+  );
+  git('update-ref', 'refs/remotes/origin/master', profile.previous);
+  assert.throws(() => verify(), /origin\/master moved/);
 });
