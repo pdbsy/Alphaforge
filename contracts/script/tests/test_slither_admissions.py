@@ -9,6 +9,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from slither_admissions import evaluate, AdmissionError
 
 
+FIXTURE_TIME = datetime(2026, 10, 2, tzinfo=timezone.utc)
+
+
 class SlitherAdmissionTests(unittest.TestCase):
     def scoped_fixture(self, root, element_type='function', check='timestamp'):
         file, report, review = self.fixture(root)
@@ -47,11 +50,11 @@ class SlitherAdmissionTests(unittest.TestCase):
             root = Path(directory).resolve()
             _, report, review = self.fixture(root)
             before = repr(report)
-            self.assertEqual(evaluate(report, review, root)['admitted'], 1)
+            self.assertEqual(evaluate(report, review, root, FIXTURE_TIME)['admitted'], 1)
             self.assertEqual(repr(report), before)
             review['findings'][0]['reviewState'] = 'PENDING_USER'
             with self.assertRaises(AdmissionError):
-                evaluate(report, review, root)
+                evaluate(report, review, root, FIXTURE_TIME)
 
     def test_source_finding_evidence_and_expiry_drift_block(self):
         for change in ('source', 'finding', 'severity', 'evidence', 'expiry', 'analysis'):
@@ -65,7 +68,7 @@ class SlitherAdmissionTests(unittest.TestCase):
                 if change == 'expiry': review['expiresAt'] = '2026-09-01T00:00:00Z'
                 if change == 'analysis': report['success'] = False
                 with self.assertRaises(AdmissionError):
-                    evaluate(report, review, root, datetime(2026, 10, 2, tzinfo=timezone.utc))
+                    evaluate(report, review, root, FIXTURE_TIME)
 
     def test_scoped_risk_acceptance_never_grants_deployment_or_other_chain(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -73,7 +76,7 @@ class SlitherAdmissionTests(unittest.TestCase):
             _, report, review = self.scoped_fixture(root)
             context = {'chainId': 46630, 'environment': 'ONCHAIN_TESTNET'}
             before = copy.deepcopy(report)
-            result = evaluate(report, review, root, execution_context=context)
+            result = evaluate(report, review, root, FIXTURE_TIME, execution_context=context)
             self.assertEqual(result['admitted'], 1)
             self.assertIs(result['deploymentAuthorized'], False)
             self.assertEqual(result['approvalScope'], review['approvalScope'])
@@ -83,50 +86,50 @@ class SlitherAdmissionTests(unittest.TestCase):
                     mutated = copy.deepcopy(review)
                     mutated['approvalScope'].update(change)
                     with self.assertRaises(AdmissionError):
-                        evaluate(report, mutated, root)
+                        evaluate(report, mutated, root, FIXTURE_TIME)
             for changed_scope in (None, {'chainId': 46630}):
                 mutated = copy.deepcopy(review)
                 mutated['approvalScope'] = changed_scope
                 with self.assertRaises(AdmissionError):
-                    evaluate(report, mutated, root)
+                    evaluate(report, mutated, root, FIXTURE_TIME)
             mutated = copy.deepcopy(review)
             del mutated['approvalScope']
             with self.assertRaises(AdmissionError):
-                evaluate(report, mutated, root)
+                evaluate(report, mutated, root, FIXTURE_TIME)
             for context in ({'chainId': 1, 'environment': 'ONCHAIN_TESTNET'}, {'chainId': 46630, 'environment': 'MAINNET'}, {'chainId': 46630, 'environment': 'ONCHAIN_TESTNET', 'extraPermission': True}):
                 with self.assertRaises(AdmissionError):
-                    evaluate(report, review, root, execution_context=context)
+                    evaluate(report, review, root, FIXTURE_TIME, execution_context=context)
 
     def test_contract_element_requires_exact_type_name_source_and_detector(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             _, report, review = self.scoped_fixture(root, 'contract', 'missing-inheritance')
-            self.assertEqual(evaluate(report, review, root)['admitted'], 1)
+            self.assertEqual(evaluate(report, review, root, FIXTURE_TIME)['admitted'], 1)
             for change in ({'function': 'OtherContract'}, {'elementType': 'function'}, {'elementType': 'event'}, {'elementType': None}, {'check': 'timestamp'}, {'reviewState': 'PENDING_USER'}):
                 with self.subTest(change=change):
                     mutated = copy.deepcopy(review)
                     mutated['findings'][0].update(change)
                     with self.assertRaises(AdmissionError):
-                        evaluate(report, mutated, root)
+                        evaluate(report, mutated, root, FIXTURE_TIME)
             for change in ({'name': 'OtherContract'}, {'type': 'function'}, {'source_mapping': {'filename_relative': 'src/Other.sol'}}):
                 mutated = copy.deepcopy(report)
                 mutated['results']['detectors'][0]['elements'][0].update(change)
                 with self.assertRaises(AdmissionError):
-                    evaluate(mutated, review, root)
+                    evaluate(mutated, review, root, FIXTURE_TIME)
             legacy = copy.deepcopy(review)
             legacy['schemaVersion'] = 1
             del legacy['approvalScope']
             with self.assertRaises(AdmissionError):
-                evaluate(report, legacy, root)
+                evaluate(report, legacy, root, FIXTURE_TIME)
 
     def test_scope_freezes_newly_added_source_and_test_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             _, report, review = self.scoped_fixture(root)
-            self.assertEqual(evaluate(report, review, root)['admitted'], 1)
+            self.assertEqual(evaluate(report, review, root, FIXTURE_TIME)['admitted'], 1)
             (root / 'contracts/test/NewTest.sol').write_text('function test_other() {}\n')
             with self.assertRaisesRegex(AdmissionError, 'SLITHER_REVIEW_SOURCE_SET_CHANGED'):
-                evaluate(report, review, root)
+                evaluate(report, review, root, FIXTURE_TIME)
 
     def test_finding_cannot_move_to_another_already_bound_source(self):
         for element_type, check in (('function', 'timestamp'), ('contract', 'missing-inheritance')):
@@ -136,14 +139,14 @@ class SlitherAdmissionTests(unittest.TestCase):
                 other_file = root / 'contracts/src/Other.sol'
                 other_file.write_text('function test_other() {}\n')
                 review['sourceHashes'].append({'path': 'contracts/src/Other.sol', 'sha256': hashlib.sha256(other_file.read_bytes()).hexdigest()})
-                self.assertEqual(evaluate(report, review, root)['admitted'], 1)
+                self.assertEqual(evaluate(report, review, root, FIXTURE_TIME)['admitted'], 1)
                 mutated_report = copy.deepcopy(report)
                 mutated_report['results']['detectors'][0]['elements'][0]['source_mapping']['filename_relative'] = 'src/Other.sol'
                 with self.assertRaisesRegex(AdmissionError, 'SLITHER_FINDING_CHANGED'):
-                    evaluate(mutated_report, review, root)
+                    evaluate(mutated_report, review, root, FIXTURE_TIME)
                 finding_id = report['results']['detectors'][0]['id']
                 for source_map in ({}, {**review['findingSourcePaths'], 'b' * 64: 'contracts/src/Other.sol'}, {finding_id: 'contracts/src/NotReviewed.sol'}):
                     mutated_review = copy.deepcopy(review)
                     mutated_review['findingSourcePaths'] = source_map
                     with self.assertRaisesRegex(AdmissionError, 'SLITHER_FINDING_SOURCE_BINDING'):
-                        evaluate(report, mutated_review, root)
+                        evaluate(report, mutated_review, root, FIXTURE_TIME)

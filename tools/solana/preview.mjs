@@ -1,4 +1,4 @@
-import { initialMarket } from '../../packages/solana/src/market.ts';
+import { initialMarket, serializeVaults } from '../../packages/solana/src/market.ts';
 import { simulateOrder } from './simulate.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -66,10 +66,13 @@ export function previewServer() {
 }
 if (import.meta.main) {
   try {
-    const balances = [...initialMarket().balances].map(([key, value]) => [key, value.toString()]);
+    const state = initialMarket();
+    const balances = [...state.balances].map(([key, value]) => [key, value.toString()]);
     await simulateOrder({
       balances,
       claimed: [],
+      vaults: serializeVaults(state),
+      frame: state.frame,
       order: { wallet: 'alice', strategy: 'AMZN', settlement: 'SOL', action: 'claim', amount: '1' },
     });
     previewServer().listen(4183, '127.0.0.1', () =>

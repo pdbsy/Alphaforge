@@ -14,7 +14,7 @@ const python = fileURLToPath(
 );
 
 export async function simulateOrder(body) {
-  const { order, balances, claimed } = body;
+  const { order, balances, claimed, vaults, frame } = body;
   if (
     !order ||
     typeof order.amount !== 'string' ||
@@ -24,7 +24,7 @@ export async function simulateOrder(body) {
   ) {
     throw new Error('INVALID_ORDER');
   }
-  const state = restore(balances, claimed);
+  const state = restore(balances, claimed, vaults, frame);
   const { result, step } = simulateStep(state, order);
   const scenario = { ...setup(state), steps: [step] };
   return new Promise((resolve, reject) => {
