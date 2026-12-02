@@ -149,6 +149,7 @@ test('browser checkpoints preserve supplies, claims and paired Vault collateral 
   const check = (items: unknown, claimed: unknown) =>
     restore(items, claimed, serializeVaults(state), state.frame);
   assert.deepEqual(check(balances, [alice]), state);
+  assert.throws(() => restore(balances, [alice], [], ['regular']), /INVALID_CHECKPOINT/);
   const old = new Map(state.balances);
   for (const strategy of ['TSLA', 'AMZN'] as const) {
     old.delete(accountOf(stockReserve(strategy), 'AF-USDC'));
@@ -169,6 +170,12 @@ test('browser checkpoints preserve supplies, claims and paired Vault collateral 
     key === walletCash ? (BigInt(value!) - 1n).toString() : value,
   ]);
   assert.throws(() => check([...unpaired, [vaultCash, '1']], [alice]), /INVALID_VAULT/);
+  const position = applyOrder(fundedVault('AMZN'), { ...buy, action: 'stockBuy', amount: '20' }).state;
+  const positionBalances = [...position.balances].map(([key, value]) => [key, value.toString()]);
+  const recorded = serializeVaults(position);
+  assert.deepEqual(restore(positionBalances, [alice], recorded, position.frame), position);
+  const missingCost = recorded.map(([key, value]) => [key, { ...value, costBasis: '0' }]);
+  assert.throws(() => restore(positionBalances, [alice], missingCost, position.frame), /INVALID_VAULT/);
 });
 
 function fundedVault(strategy: Strategy) {
