@@ -46,3 +46,13 @@ The user approved both exact license admission scopes on 2026-10-01. No global G
 The user renewed the existing four exact license admissions through 2027-03-02T00:00:00Z. The renewal covers the locked 0BSD tslib 2.7.0 package and the three previously approved Uniswap artifacts listed above. The original approval expired on 2026-11-01.
 
 The cached tslib tarball matches its approved SHA-512 integrity. The Uniswap factory, quoter and router files match the individual SHA-256 digests recorded in the original review's vendor manifest at commit `3cb9caa810e34d8ff9f9a6c68b5ef674f489689e`. The same artifact bytecode, source commits, license notices and package versions remain the inputs to release verification. The next release review is due before the new expiry.
+
+## December 2026 dependency audit
+
+On 2026-12-02 the npm registry reported 19 affected package entries on the preceding lockfile, including one critical and three high. The updated lockfile passed `npm run audit:dependencies` with zero advisories across 227 dependencies on Node 24.21.0 and npm 11.19.1. `npm ci --ignore-scripts` checked the locked tarballs and `npm run supply:build` regenerated the SPDX inventory.
+
+Fastify 5.12.6 and Vite 8.2.4 carry fixes within their existing release lines. `@fastify/static` 10.1.9, ESLint 10.15.0 and typescript-eslint 8.73.0 accept the fixed glob 14.0.7 and minimatch 11.0.10 dependency paths. The lock uses cross-spawn 7.1.0 and fast-uri 3.1.9 or 4.2.3 according to each consumer's major version.
+
+Ethers 6.17.0 pins the affected ws 8.21.0. A parent-specific override selects ws 8.23.0 for ethers. The npm tarball is MIT-licensed, declares Node >=10, and has no required runtime dependencies. The package's recorded upstream source is [websockets/ws at d3872194](https://github.com/websockets/ws/tree/d3872194f8f82e30732e6fbd89ea8cd4014b3474). Its registry integrity is `sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==`. The remaining versions in the October ethers table are preserved. This replacement requires explicit approval for the amended ethers graph before release.
+
+The prior lockfile SHA-256 was `5f12d572538c559793a1965ab8b612a5fb730c84483a101c70f25aa658297650`. The updated lockfile SHA-256 is `347585bb306b841ce1cb7977195784c306f78e58c6792d989fcd92a2f4f92d02`.
