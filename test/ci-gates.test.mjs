@@ -410,3 +410,18 @@ test('Python gate qualification refuses version, architecture and floating setup
     }
   }
 });
+
+test('native macOS gate runs both contract and Solana checks on unfiltered pull requests', async () => {
+  const workflow = parse(await readFile(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8'));
+  const steps = workflow.jobs['contracts-m3-macos'].steps;
+  assert.equal(workflow.on.pull_request, null);
+  assert.deepEqual(
+    steps.slice(-2).map((step) => step.run),
+    ['node tools/ci/verify-contracts.mjs', 'bash tools/solana/check-local.sh'],
+  );
+  for (const index of [-2, -1]) {
+    const bad = structuredClone(workflow);
+    bad.jobs['contracts-m3-macos'].steps.splice(index, 1);
+    assert.throws(() => validateCIGateWorkflows(stringify(bad)));
+  }
+});

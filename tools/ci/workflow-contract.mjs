@@ -45,6 +45,7 @@ export function validateCIGateWorkflows(text) {
     if (['dependency-delta-audit', 'semgrep-ce', 'osv-scanner', 'gitleaks'].includes(jobId))
       expected.push('npm run supply:check');
     expected.push(command);
+    if (jobId === 'contracts-m3-macos') expected.push('bash tools/solana/check-local.sh');
     if (JSON.stringify(job.steps.map((step) => step.uses ?? step.run)) !== JSON.stringify(expected)) fail();
     if (
       !isDeepStrictEqual(job.steps[0].with, { 'fetch-depth': 0, 'persist-credentials': false }) ||

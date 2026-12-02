@@ -110,6 +110,8 @@ jobs:
           architecture: arm64
           check-latest: false
       - run: node tools/ci/verify-contracts.mjs
+      - name: Build native Solana programs and exercise LiteSVM and Chrome locally
+        run: bash tools/solana/check-local.sh
 
   contracts-m3-linux:
     runs-on: ubuntu-24.04
