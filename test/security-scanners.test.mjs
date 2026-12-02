@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readOsvInventory } from '../tools/ci/check-osv.mjs';
 import { buildInventory, parsePythonLock, scannerTargets } from '../tools/security/inputs.mjs';
 import { verifyBytes, selectPlatform, validateDerivedWheel } from '../tools/security/bootstrap.mjs';
 import { classifySemgrep, classifyOSV, classifyGitleaks } from '../tools/security/results.mjs';
@@ -127,6 +128,45 @@ test('Python inventory rejects unpinned, unhashed, duplicate and executable requ
     pin('foo', '2') + pin('foo', '3'),
   ])
     assert.throws(() => parsePythonLock(text));
+});
+
+test('OSV records the Solana VM wheels and Linux Slither lock alongside the existing graphs', () => {
+  const { inventory, inputHashes } = readOsvInventory();
+  const solana = 'tools/solana/requirements-svm.txt';
+  const linux = 'contracts/requirements-slither-linux-x64.lock';
+  assert.equal(inventory.sourceCounts[solana], 3);
+  assert.ok(inventory.sourceCounts[linux] > 0);
+  for (const path of [solana, linux]) {
+    const lock = readFileSync(new URL('../' + path, import.meta.url));
+    assert.equal(inputHashes[path], createHash('sha256').update(lock).digest('hex'));
+  }
+  for (const name of ['solders', 'typing-extensions', 'jsonalias']) {
+    const packages = inventory.packages.filter(
+      (p) =>
+        p.ecosystem === 'PyPI' &&
+        p.name === name &&
+        inventory.packageSources[`PyPI:${name}:${p.version}`].includes(solana),
+    );
+    assert.equal(packages.length, 1, name);
+  }
+  assert.ok(inventory.sourceCounts['contracts/requirements-slither.lock'] > 0);
+  assert.ok(inventory.sourceCounts['tools/security/requirements-semgrep-darwin-arm64.lock'] > 0);
+  assert.ok(inventory.sourceCounts['tools/security/requirements-semgrep-linux-x64.lock'] > 0);
+  assert.ok(inventory.extraNpmEntries > 0 && inventory.browserEntries > 0);
+});
+
+test('OSV requires valid hashes on every continued requirements line', () => {
+  const first = 'example==1.0 ' + '\\' + '\r\n';
+  const hash = '--hash=sha256:' + 'a'.repeat(64);
+  assert.equal(parsePythonLock(first + '    ' + hash + ' ' + hash)[0].name, 'example');
+  for (const bad of [
+    first,
+    'example==1.0' + '\\' + '\n' + hash,
+    first + '--index-url=https://example.invalid',
+    first + hash + ' --hash=sha256:broken',
+  ]) {
+    assert.throws(() => parsePythonLock(bad));
+  }
 });
 
 test('OSV inventory preserves every ecosystem/version across graphs and maps tool inputs', () => {
