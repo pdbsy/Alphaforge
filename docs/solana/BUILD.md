@@ -4,15 +4,40 @@
 
 ## 从干净检出运行
 
-从交付方提供的完整仓库和源提交 C 开始。在单独的目录中克隆，不携带原目录的 `.checks`、`node_modules`、浏览器 profile 或 SQLite 文件。保留交付方给出的 C、清单 R、快照 S 引用。以下示例假设已设置 `SOURCE_REPOSITORY` 和 `SOURCE_COMMIT`。
+全仓发行复验优先直接克隆官方仓库的全部分支和完整历史。将 `SOURCE_COMMIT` 设为交付清单中的完整源提交 C，保留交付方给出的 C、清单 R、快照 S 引用。每个新克隆使用自己的依赖、浏览器 profile 和 SQLite 数据。
+
+```bash
+git clone https://github.com/pdbsy/Alphaforge.git AlphaForge-Solana-verify
+cd AlphaForge-Solana-verify
+git checkout --detach "$SOURCE_COMMIT"
+```
+
+如果 C 仅保存在本地候选仓库，将 `SOURCE_REPOSITORY` 设为该仓库的绝对路径，改用下列命令：
 
 ```bash
 git clone --no-local "$SOURCE_REPOSITORY" AlphaForge-Solana-verify
 cd AlphaForge-Solana-verify
 git checkout --detach "$SOURCE_COMMIT"
+```
+
+从本地候选克隆后，**执行全仓门禁前**，保留本地候选 remote 并将 `origin` 指向官方仓库，补取全部官方分支：
+
+```bash
+git remote rename origin candidate
+git remote add origin https://github.com/pdbsy/Alphaforge.git
+git fetch --no-tags origin
+```
+
+本地仓库可能只以 `refs/remotes/origin/*` 保存旧分支。再次克隆会遗漏这些远端跟踪引用及仅由它们保留的对象，即使 `--is-shallow-repository` 返回 `false`。全仓测试按引用名读取历史证据，须保留这些源 refs。下面可核对候选身份和一条 Fair Launch 历史见证：
+
+```bash
 git rev-parse HEAD 'HEAD^{tree}' --is-shallow-repository
 git status --short
+git merge-base --is-ancestor 2180cea918669d62c0f2e19a93f80ae23b28df81 \
+  refs/remotes/origin/codex/alphaforge-fair-launch-v3-20261009
 ```
+
+`merge-base` 退出 0 表示该官方分支包含指定见证提交。补取官方分支只服务于全仓历史检查。仅运行下文的原生离线复验时，可直接从本地完整克隆使用已核验的离线输入。
 
 准备 CPython 3.12.9、Apple Silicon 原生 Node 24.21.0、npm 11.19.1，以及本机已审查的 Chrome。已有 fnm 的终端可运行 `fnm use 24.21.0`。Chrome 默认路径为 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`，其他位置用 `CHROMIUM_PATH` 指定。Chrome 是宿主工具，复验时记录版本。
 
