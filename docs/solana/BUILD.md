@@ -33,11 +33,11 @@ git fetch --no-tags origin
 ```bash
 git rev-parse HEAD 'HEAD^{tree}' --is-shallow-repository
 git status --short
-git merge-base --is-ancestor 2180cea918669d62c0f2e19a93f80ae23b28df81 \
-  refs/remotes/origin/codex/alphaforge-fair-launch-v3-20261009
+witness=$(git rev-parse --verify 'refs/remotes/origin/codex/alphaforge-fair-launch-v3-20261009^{commit}')
+test "$witness" = 2180cea918669d62c0f2e19a93f80ae23b28df81
 ```
 
-`merge-base` 退出 0 表示该官方分支包含指定见证提交。补取官方分支只服务于全仓历史检查。仅运行下文的原生离线复验时，可直接从本地完整克隆使用已核验的离线输入。
+`test` 退出 0 表示该官方分支指向仓库锁定的见证提交。补取官方分支只服务于全仓历史检查。仅运行下文的原生离线复验时，可直接从本地完整克隆使用已核验的离线输入。
 
 准备 CPython 3.12.9、Apple Silicon 原生 Node 24.21.0、npm 11.19.1，以及本机已审查的 Chrome。已有 fnm 的终端可运行 `fnm use 24.21.0`。Chrome 默认路径为 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`，其他位置用 `CHROMIUM_PATH` 指定。Chrome 是宿主工具，复验时记录版本。
 
