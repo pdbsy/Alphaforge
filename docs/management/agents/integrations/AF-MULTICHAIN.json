@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "repository": "pdbsy/Alphaforge",
+  "branch": "macbeth01/AF-MULTICHAIN",
+  "task": "AF-MULTICHAIN",
+  "base": "df7d200e09a31551180ff106d160f3b4ba897b7a",
+  "previous": "1620e941dcc166b15371165d4f6973a0e9e05244",
+  "sources": [
+    {
+      "agent": "Macbeth02",
+      "commits": [
+        "0db792c8c64652224191e362bd12700788e57afa"
+      ]
+    },
+    {
+      "agent": "Macbeth03",
+      "commits": [
+        "77e5d36d409321eb55d5accd973762450284d306"
+      ]
+    },
+    {
+      "agent": "Macbeth04",
+      "commits": [
+        "196139bab9f4f533a029ded0e178a9c0a6c8c8ca"
+      ]
+    },
+    {
+      "agent": "Macbeth06",
+      "commits": [
+        "686bc614e2b8addd1ca3d43c52a3b98d98baf7e6"
+      ]
+    },
+    {
+      "agent": "Macbeth07",
+      "commits": [
+        "b3286c34d62f95d69212a588495eb3337ec23767",
+        "0bd06961d120906bef14165d0211338cc357601e"
+      ]
+    },
+    {
+      "agent": "Macbeth08",
+      "commits": [
+        "4dcbf4afc96bbc163282851160dd0dc582527f93"
+      ]
+    }
+  ]
+}
