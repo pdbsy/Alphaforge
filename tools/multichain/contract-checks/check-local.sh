@@ -65,4 +65,19 @@ with TemporaryDirectory(dir=checks, prefix="settlement-checks-") as work:
             raise SystemExit("Missing, skipped or failed tests in " + suite)
         for name in sorted(tests):
             print("PASS", suite + "." + name)
+
+    # The reserve's scalar price() and the feed's observation tuple share a selector.
+    # Bind each assertion to this compilation so a stale artifact cannot qualify.
+    feed = ["uint256", "uint64", "bytes32"]
+    for path, outputs in [
+        ("AlphaForgeTestStock.sol/IAlphaForgeReferenceFeed", feed),
+        ("AlphaForgeStrategyVault.sol/AlphaForgeStrategyReferenceFeed", feed),
+        ("AlphaForgeStrategyVault.sol/AlphaForgeStockReserve", ["uint256"]),
+    ]:
+        abi = json.loads((Path(work) / "out" / (path + ".json")).read_bytes())["abi"]
+        prices = [item for item in abi if item.get("type") == "function" and item["name"] == "price"]
+        if (len(prices) != 1 or prices[0]["inputs"] or prices[0]["stateMutability"] != "view" or
+                [item["type"] for item in prices[0]["outputs"]] != outputs):
+            raise SystemExit("Unexpected price ABI for " + path)
+        print("PASS", path, "price()", outputs)
 PY
