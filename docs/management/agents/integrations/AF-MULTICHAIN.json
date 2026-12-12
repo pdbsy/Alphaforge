@@ -8,7 +8,7 @@
   "sources": [
     {
       "agent": "Macbeth02",
-      "commits": ["0db792c8c64652224191e362bd12700788e57afa"]
+      "commits": ["0db792c8c64652224191e362bd12700788e57afa", "d7c64ff9c5ac791e71e6cac6f22c8c72eda4fadf"]
     },
     {
       "agent": "Macbeth03",
