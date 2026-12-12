@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T06:45:51.695Z",
+  "generatedAt": "2026-12-12T06:54:30.705Z",
   "generatorVersion": "1.0.0",
   "generated": {
     "doNotEdit": true,
@@ -10,127 +10,127 @@
   "status": "READY",
   "diagnostics": [],
   "sources": [
-    { "status": "READY", "source": "planning/roadmap.json", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "planning/risk-register.json", "observedAt": "2026-12-12T06:45:51.695Z" },
+    { "status": "READY", "source": "planning/roadmap.json", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "planning/risk-register.json", "observedAt": "2026-12-12T06:54:30.705Z" },
     {
       "status": "READY",
       "source": "planning/security-boundary.json",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/workers/worker-a.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/workers/worker-b.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/CURRENT-STATUS.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/WORK-QUEUE.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
-    { "status": "READY", "source": "docs/management/DECISIONS.md", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/CHANGELOG.md", "observedAt": "2026-12-12T06:45:51.695Z" },
+    { "status": "READY", "source": "docs/management/DECISIONS.md", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/CHANGELOG.md", "observedAt": "2026-12-12T06:54:30.705Z" },
     {
       "status": "READY",
       "source": "docs/management/tasks/AF-M3-CLOSEOUT.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
-    { "status": "READY", "source": "docs/management/tasks/B1.md", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/tasks/B2.md", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/tasks/B3.md", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/tasks/B4.md", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/tasks/B5.md", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/tasks/B6.md", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/tasks/B7.md", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/tasks/B8.md", "observedAt": "2026-12-12T06:45:51.695Z" },
+    { "status": "READY", "source": "docs/management/tasks/B1.md", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/tasks/B2.md", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/tasks/B3.md", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/tasks/B4.md", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/tasks/B5.md", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/tasks/B6.md", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/tasks/B7.md", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/tasks/B8.md", "observedAt": "2026-12-12T06:54:30.705Z" },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A1.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A2.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A3.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A4.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A5.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A6.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A7.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/DARWIN-A8.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/ENV-01.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/LOCAL-DELIVERY-001.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/LOCAL-HISTORY-001.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/M3-01-PARTIAL-ONCHAIN-INTEGRATION.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/M3-01-PHASE1-CLOSEOUT.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
     {
       "status": "READY",
       "source": "docs/management/tasks/PR-MAINT-001.md",
-      "observedAt": "2026-12-12T06:45:51.695Z"
+      "observedAt": "2026-12-12T06:54:30.705Z"
     },
-    { "status": "READY", "source": "docs/adr", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/security", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs/management/host", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": "docs", "observedAt": "2026-12-12T06:45:51.695Z" },
-    { "status": "READY", "source": ".git", "observedAt": "2026-12-12T06:45:51.695Z" },
+    { "status": "READY", "source": "docs/adr", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/security", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs/management/host", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": "docs", "observedAt": "2026-12-12T06:54:30.705Z" },
+    { "status": "READY", "source": ".git", "observedAt": "2026-12-12T06:54:30.705Z" },
     {
       "status": "READY",
       "source": ".checks/management/latest.json",
-      "observedAt": "2026-12-12T06:45:51.030Z"
+      "observedAt": "2026-12-12T06:54:29.832Z"
     }
   ]
 }
