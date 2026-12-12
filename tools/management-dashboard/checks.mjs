@@ -9,6 +9,11 @@ import { validateCheckReport } from './schema.mjs';
 import { collectGitState as collectRepositoryGitState } from './sources.mjs';
 
 const unitTests = [
+  'test/multichain.test.ts',
+  'test/multichain-allocation.test.ts',
+  'test/multichain-api.test.ts',
+  'test/multichain-store.test.ts',
+  'test/multichain-venues.test.ts',
   'test/solana-market.test.ts',
   'test/release-mock-evidence.test.mjs',
   'test/testnet-public-config.test.ts',
