@@ -39,8 +39,16 @@ for item in pins["files"]:
     verify(contracts / "node_modules/@alphaforge/openzeppelin-pinned" / item["path"], item["derivedSha256"])
 
 expected = {
-    "StrategyGuardTest": {"test_TradeGuardAndBalances()", "test_TradeShortDeliveryRollsBack()"},
-    "LaunchGuardTest": {"test_SubscriptionGuardAndLaunch()", "test_SubscriptionShortDeliveryRollsBack()"},
+    "StrategyGuardTest": {
+        "test_TradeGuardAndBalances()", "test_TradeShortDeliveryRollsBack()", "test_GrantNaturalExpiryAndDeadline()",
+    },
+    "LaunchGuardTest": {
+        "test_SubscriptionGuardAndLaunch()", "test_SubscriptionShortDeliveryRollsBack()", "test_WrongLpReportRollsBack()",
+    },
+    "MarketGuardTest": {
+        "test_ClaimFundingShortReceiptAndRecovery()", "test_PrefundCannotChangeInitialShares()",
+        "test_InitialFundingShortReceiptRollsBack()", "test_NonzeroRouterBalancesSurviveBuySellAndRejection()",
+    },
 }
 with TemporaryDirectory(dir=checks, prefix="settlement-checks-") as work:
     run = subprocess.run(
