@@ -61,7 +61,42 @@ try {
   await page.reload();
   await page.getByTestId('wallet-solana:bob').waitFor();
   assert.equal(await page.getByTestId('select-bsc:bob').isChecked(), false);
-  const deposit = await submit();
+  // Let the real service finish the deposit, then drop only its HTTP reply.
+  // Reload must preserve the journal without sending a second order.
+  const posts = [];
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && r.url() === api + '/orders') posts.push(r.postDataJSON());
+  });
+  await page.route(
+    api + '/orders',
+    async (route) => {
+      const original = await route.fetch({ timeout: 60000 });
+      assert.equal(original.status(), 200);
+      await route.abort('failed');
+    },
+    { times: 1 },
+  );
+  await click('submit');
+  await page.getByTestId('recover-order').waitFor({ timeout: 60000 });
+  const committed = await read();
+  assert.equal(committed.orders.length, 1);
+  assert.equal(committed.orders[0].id, posts[0].id);
+  await page.reload();
+  await page.getByTestId('recover-order').waitFor();
+  assert.equal(posts.length, 1);
+  assert.equal(await page.locator('[data-testid="submit"]:enabled').count(), 0);
+  const reply = page.waitForResponse((r) => r.url() === api + '/orders');
+  await click('recover-order');
+  const response = await reply;
+  assert.equal(response.status(), 200);
+  const deposit = await response.json();
+  await page.getByTestId('recover-order').waitFor({ state: 'hidden' });
+  assert.deepEqual(posts, [posts[0], posts[0]]);
+  assert.deepEqual(deposit, committed.orders[0]);
+  assert.deepEqual(await read(), committed);
+  console.log(
+    'Chrome: reply lost after settlement, reload, explicit replay with the same ID and one debit PASS',
+  );
   assert.deepEqual(
     deposit.legs.map((l) => [l.key, l.raw, l.status, l.proof.engine]),
     [
