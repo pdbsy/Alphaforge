@@ -85,6 +85,10 @@ export async function checkWorkshop(page, origin, submit) {
   await page.reload();
   await page.locator('[data-v3-chart="price"]').waitFor();
   assert.ok(await page.evaluate(() => globalThis.window.AF.store.read().favorites.includes('trend')));
+  await page.goto(origin + '/research.html#/account/trades');
+  await page.locator('[data-wallet-account="research"] #exchange-cash').waitFor();
+  assert.match(await page.locator('#exchange-cash').innerText(), /^10,?000(?:\.00)?$/);
+  assert.equal(await page.locator('[data-chain-connect],[data-wallet-choice]').count(), 0);
   await page.locator('.topline a[href="/#/market"]').click();
   await field('desk-market').waitFor();
   assert.ok(await page.evaluate(() => !globalThis.window.AF.store.read().favorites.includes('trend')));

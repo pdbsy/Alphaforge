@@ -284,6 +284,17 @@ if (workshop) {
   const { installWorkshop } = await import('./multichain/workshop.tsx');
   installWorkshop(AF);
 } else if (research) {
+  // The archived market has its own local portfolio. Rendering a chain
+  // connection here hides its holdings and offers a wallet that cannot connect.
+  AF.pages.account = (tab) => {
+    if (tab !== 'trades') return productPages.account(tab);
+    const template = document.createElement('template');
+    template.innerHTML = original.account(tab);
+    const portfolio = template.content.querySelector('.exchange-account');
+    portfolio?.setAttribute('data-wallet-account', 'research');
+    portfolio?.setAttribute('aria-label', 'Research portfolio');
+    return template.innerHTML;
+  };
   const top = document.querySelector('.topline');
   if (top)
     top.innerHTML =
