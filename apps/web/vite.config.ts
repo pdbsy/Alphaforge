@@ -43,6 +43,7 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       input: {
+        multichain: fileURLToPath(new URL('./multichain.html', import.meta.url)),
         solana: fileURLToPath(new URL('./solana.html', import.meta.url)),
         product: fileURLToPath(new URL('./index.html', import.meta.url)),
         automata: fileURLToPath(new URL('./automata.html', import.meta.url)),

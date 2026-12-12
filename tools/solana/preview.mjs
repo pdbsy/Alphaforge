@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const dist = fileURLToPath(new URL('../../apps/web/dist/', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
-export function previewServer() {
+export function previewServer(portfolio) {
   let running = 0;
   const server = createServer(async (req, res) => {
     if (req.headers.host !== '127.0.0.1:' + server.address().port) {
       res.writeHead(403).end();
       return;
     }
+    if (portfolio && req.url?.startsWith('/api/portfolio')) return portfolio(req, res);
     if (req.url === '/api/solana/simulate') {
       if (req.method !== 'POST') return void res.writeHead(405, { Allow: 'POST' }).end();
       if (req.headers.origin !== 'http://' + req.headers.host) return void res.writeHead(403).end();
@@ -43,8 +44,9 @@ export function previewServer() {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
     }
-    const name = req.url === '/' ? '/solana.html' : req.url || '';
-    if (!/^\/(?:solana\.html|assets\/[a-zA-Z0-9_-]+\.(?:js|css))$/.test(name)) {
+    const home = portfolio ? '/multichain.html' : '/solana.html';
+    const name = req.url === '/' ? home : req.url || '';
+    if (name !== home && !/^\/(?:solana\.html|assets\/[a-zA-Z0-9_-]+\.(?:js|css))$/.test(name)) {
       res.writeHead(404).end();
       return;
     }
