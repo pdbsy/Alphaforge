@@ -6,6 +6,8 @@ import { agentForBranch, MANAGER_INTEGRATIONS } from './agent-identity.mjs';
 import { validateCommitSetIdentity } from './agent-identity-set.mjs';
 import {
   SOLANA_INTEGRATION,
+  MULTICHAIN_INTEGRATION,
+  verifyMultichainIntegration,
   hasSolanaManifest,
   verifySolanaIntegration,
 } from './solana-integration-identity.mjs';
@@ -179,6 +181,7 @@ export function check() {
       '--',
       ...MANAGER_INTEGRATIONS.map(({ task }) => `docs/management/agents/integrations/${task}.json`),
       SOLANA_INTEGRATION.manifest,
+      MULTICHAIN_INTEGRATION.manifest,
     );
     if (
       manifestHistory ||
@@ -192,6 +195,16 @@ export function check() {
       )
     )
       throw new Error('Integration merge queue is not authorized without trusted PR/source binding');
+  }
+  if (branch === MULTICHAIN_INTEGRATION.branch || pull?.head?.ref === MULTICHAIN_INTEGRATION.branch) {
+    if (process.env.GITHUB_ACTIONS === 'true')
+      throw new Error('Multichain integration requires its anchored hosted event');
+    const exactHead = git('--no-replace-objects', 'rev-parse', '--verify', `${head}^{commit}`);
+    const result = verifyMultichainIntegration({ git, branch, head: exactHead, base, prTitle, pull });
+    console.log(
+      `Multichain integration identity: ${result.imported} original source and ${result.manager} manager records verified`,
+    );
+    return;
   }
   if (branch === SOLANA_INTEGRATION.branch || pull?.head?.ref === SOLANA_INTEGRATION.branch) {
     const read = (...args) => git('--no-replace-objects', ...args);

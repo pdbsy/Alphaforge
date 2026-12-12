@@ -2,6 +2,8 @@ import { validateCommitSetIdentity } from './agent-identity-set.mjs';
 import { MANAGER_INTEGRATIONS } from './agent-identity.mjs';
 import {
   SOLANA_INTEGRATION,
+  MULTICHAIN_INTEGRATION,
+  verifyMultichainIntegration,
   hasSolanaManifest,
   verifySolanaIntegration,
 } from './solana-integration-identity.mjs';
@@ -182,9 +184,11 @@ export function verifyPreservedIntegrationAnchor(profile, { head, git }) {
       requireProof(read('rev-parse', `${head}^{tree}`) === read('rev-parse', `${source}^{tree}`));
       candidate = source;
     }
-    verifySolanaIntegration({
+    const multi = hasSolanaManifest(read, candidate, MULTICHAIN_INTEGRATION);
+    const verify = multi ? verifyMultichainIntegration : verifySolanaIntegration;
+    verify({
       git,
-      branch: SOLANA_INTEGRATION.branch,
+      branch: multi ? MULTICHAIN_INTEGRATION.branch : SOLANA_INTEGRATION.branch,
       head: candidate,
       base: SOLANA_INTEGRATION.base,
     });
@@ -295,7 +299,13 @@ export function verifyPreservedHostedFollowup(profile, { environment, event, hea
   read('merge-base', '--is-ancestor', profile.integration.commit, base);
   read('merge-base', '--is-ancestor', base, candidate);
   const solana = branch === SOLANA_INTEGRATION.branch && hasSolanaManifest(read, candidate);
-  const anchored = verifyPreservedIntegrationAnchor(profile, { head: solana ? base : candidate, git });
+  const multi =
+    branch === MULTICHAIN_INTEGRATION.branch && hasSolanaManifest(read, candidate, MULTICHAIN_INTEGRATION);
+  const verify = multi ? verifyMultichainIntegration : verifySolanaIntegration;
+  const anchored = verifyPreservedIntegrationAnchor(profile, {
+    head: solana || multi ? base : candidate,
+    git,
+  });
   requireContext(
     read(
       'log',
@@ -305,20 +315,21 @@ export function verifyPreservedHostedFollowup(profile, { environment, event, hea
       ...MANAGER_INTEGRATIONS.map(({ task }) => `docs/management/agents/integrations/${task}.json`),
     ) === '',
   );
-  const ordinary = solana
-    ? verifySolanaIntegration({
-        git,
-        branch,
-        head: candidate,
-        base,
-        prTitle,
-        pull: eventName === 'pull_request' ? event.pull_request : null,
-      })
-    : validateCommitSetIdentity({
-        branch,
-        prTitle,
-        commits: commitRecords(read, base, candidate),
-        protectedTarget: branch === 'master',
-      });
+  const ordinary =
+    solana || multi
+      ? verify({
+          git,
+          branch,
+          head: candidate,
+          base,
+          prTitle,
+          pull: eventName === 'pull_request' ? event.pull_request : null,
+        })
+      : validateCommitSetIdentity({
+          branch,
+          prTitle,
+          commits: commitRecords(read, base, candidate),
+          protectedTarget: branch === 'master',
+        });
   return { ...anchored, head, branch, base, candidate, masterBase, ordinary };
 }

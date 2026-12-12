@@ -951,3 +951,45 @@ test('Solana integration binds original objects, stacked roles, manager parents,
   git('update-ref', 'refs/remotes/origin/master', profile.previous);
   assert.throws(() => verify(), /origin\/master moved/);
 });
+
+test('multichain integration verifies both complete employee histories and immutable Solana evidence', async () => {
+  const { MULTICHAIN_INTEGRATION: profile, verifyMultichainIntegration } =
+    await import('../tools/solana-integration-identity.mjs');
+  const head = 'e384383bf0b2871b72221812cadf66ed09fcfd5e';
+  const git = (...args) =>
+    execFileSync('git', args, {
+      cwd: fileURLToPath(new URL('../', import.meta.url)),
+      encoding: 'utf8',
+    }).trim();
+  const options = { git, head, branch: profile.branch, base: profile.base };
+  const result = verifyMultichainIntegration(options);
+  assert.equal(result.imported, 17 + 7);
+  assert.equal(result.manager, 31 + 12);
+  assert.throws(
+    () => verifyMultichainIntegration({ ...options, branch: 'macbeth01/AF-SOLANA-MARKET' }),
+    /fixed branch/,
+  );
+  assert.throws(
+    () => verifyMultichainIntegration({ ...options, prTitle: '[Macbeth01][AF-SOLANA-MARKET] unrelated' }),
+    /title/,
+  );
+  const rejectChange = (match, mutate, pattern) => {
+    const changedGit = (...args) => (match(args) ? mutate(git(...args)) : git(...args));
+    assert.throws(() => verifyMultichainIntegration({ ...options, git: changedGit }), pattern);
+  };
+  rejectChange(
+    (a) => a.includes(head + ':' + profile.manifest),
+    (data) => data.replace('Macbeth08', 'Macbeth07'),
+    /source|manifest/,
+  );
+  rejectChange(
+    (a) => a.includes(head + ':docs/management/agents/integrations/AF-SOLANA-MARKET.json'),
+    (v) => v + 'x',
+    /manifest/,
+  );
+  rejectChange(
+    (a) => a.includes('show') && a.at(-1) === '0bd06961d120906bef14165d0211338cc357601e',
+    (v) => v.replace('Task-ID: AF-MULTICHAIN', 'Task-ID: unknown'),
+    /trailer/,
+  );
+});
