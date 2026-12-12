@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -174,4 +174,114 @@ test('a proof write failure rolls back the wallet debit and keeps the original h
   control.exec('DROP TRIGGER interrupt_proof');
   await store.execute(order.id, async () => proof);
   assert.equal(store.view().wallets[0]!.locked.TSLA, 25 * unit);
+});
+
+test('startup reconciles settled, partially executed, cancelled and pending orders without rewriting balances', async (t) => {
+  const open = database(t);
+  const store = open();
+  const q = request('120', {
+    keys: [key, 'bsc:bob'],
+    expected: [
+      { key, raw: 100 * unit },
+      { key: 'bsc:bob', raw: 20 * unit },
+    ],
+  });
+  store.reserve(q);
+  await assert.rejects(
+    store.execute(q.id, async ({ key: source }) => {
+      if (source !== key) throw Error('INTERRUPTED');
+      return proof;
+    }),
+    /INTERRUPTED/,
+  );
+  const draw = store.reserve(request('37.000001', { side: 'withdraw' }));
+  await store.execute(draw.id, async () => proof);
+  const amazon = store.reserve(request('30', { strategy: 'AMZN' }));
+  await store.execute(amazon.id, async () => proof);
+  store.reserve(request('6.999999', { strategy: 'AMZN' }));
+  store.reserve(request('62.999999', { side: 'withdraw' }));
+  const cancelled = store.reserve(request('30', { side: 'withdraw', strategy: 'AMZN' }));
+  store.cancel(cancelled.id);
+  const before = store.view();
+  store.close();
+  const restored = open();
+  assert.deepEqual(restored.view(), before);
+  const ran: string[] = [];
+  await restored.execute(q.id, async ({ key }) => {
+    ran.push(key);
+    return proof;
+  });
+  assert.deepEqual(ran, ['bsc:bob']);
+  const resumed = restored.view();
+  restored.close();
+  assert.deepEqual(open().view(), resumed);
+});
+
+test('startup rejects inconsistent records without repairing them or reissuing wallet funds', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'af-reconcile-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const original = join(dir, 'original.sqlite');
+  const store = new VaultStore(original);
+  try {
+    const deposit = store.reserve(request('40', { id: 'paid' }));
+    await store.execute(deposit.id, async () => proof);
+    store.reserve(request('20', { id: 'draw', side: 'withdraw' }));
+    store.reserve(request('30', { id: 'pending', strategy: 'AMZN' }));
+    store.reserve(
+      request('55', {
+        id: 'split',
+        keys: ['bsc:bob', 'solana:launchTester'],
+        expected: [
+          { key: 'bsc:bob', raw: 50 * unit },
+          { key: 'solana:launchTester', raw: 5 * unit },
+        ],
+      }),
+    );
+  } finally {
+    store.close();
+  }
+  new VaultStore(original).close();
+  const cases = {
+    locked: "UPDATE mc_wallets SET TSLA=TSLA-1 WHERE key='bsc:alice'",
+    strategyMix: "UPDATE mc_wallets SET TSLA=0, AMZN=40000000 WHERE key='bsc:alice'",
+    version: "UPDATE mc_wallets SET version=version+1 WHERE key='bsc:alice'",
+    missingLeg: "DELETE FROM mc_legs WHERE id='draw'",
+    gap: "UPDATE mc_legs SET position=3 WHERE id='split' AND position=1",
+    orphan: "PRAGMA foreign_keys=OFF; DELETE FROM mc_orders WHERE id='draw'",
+    checkConstraint: "PRAGMA ignore_check_constraints=ON; UPDATE mc_legs SET units=10 WHERE id='pending'",
+    prematureWithdrawal: "UPDATE mc_orders SET seq=10 WHERE id='paid'",
+    precision: "UPDATE mc_orders SET intent=json_set(intent,'$.amount','30.0000000') WHERE id='pending'",
+    duplicateField: `UPDATE mc_orders SET intent=replace(intent, '"side":', '"side":"withdraw","side":') WHERE id='pending'`,
+    proof: "UPDATE mc_legs SET engine='' WHERE id='paid'",
+    amount: "UPDATE mc_legs SET raw=raw+1 WHERE id='pending'",
+    direction: "UPDATE mc_orders SET intent=json_set(intent,'$.side','other') WHERE id='pending'",
+    strategy: "UPDATE mc_orders SET intent=json_set(intent,'$.strategy','other') WHERE id='pending'",
+    orderId: "UPDATE mc_orders SET intent=json_set(intent,'$.id','changed') WHERE id='pending'",
+    wallet: "UPDATE mc_legs SET key='xlayer:alice' WHERE id='pending'",
+    unknown: "UPDATE mc_orders SET intent=json_insert(intent,'$.keys[1]','other') WHERE id='pending'",
+    duplicate: "UPDATE mc_orders SET intent=json_insert(intent,'$.keys[1]','bsc:alice') WHERE id='pending'",
+    quote: "UPDATE mc_orders SET intent=json_set(intent,'$.expected[0].raw',1) WHERE id='split'",
+    mixedStates: "UPDATE mc_legs SET status='cancelled' WHERE id='split' AND position=1",
+    excessDeposit:
+      "UPDATE mc_orders SET intent=json_set(intent,'$.amount','61') WHERE id='pending'; UPDATE mc_legs SET raw=61000000 WHERE id='pending'",
+    excessWithdrawal:
+      "UPDATE mc_orders SET intent=json_set(intent,'$.amount','41') WHERE id='draw'; UPDATE mc_legs SET raw=41000000 WHERE id='draw'",
+  };
+  for (const [label, statement] of Object.entries(cases)) {
+    const file = join(dir, label + '.sqlite');
+    copyFileSync(original, file);
+    const control = new DatabaseSync(file);
+    try {
+      control.exec(statement);
+    } finally {
+      control.close();
+    }
+    const bytes = readFileSync(file);
+    assert.throws(() => new VaultStore(file).close(), /CORRUPT_LEDGER/, label);
+    assert.deepEqual(readFileSync(file), bytes, label);
+  }
+  const truncated = join(dir, 'truncated.sqlite');
+  writeFileSync(truncated, '');
+  assert.throws(() => new VaultStore(truncated).close(), /UNKNOWN_DATABASE/);
+  assert.equal(readFileSync(truncated).length, 0);
 });
