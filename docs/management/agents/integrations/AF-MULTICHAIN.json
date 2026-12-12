@@ -20,7 +20,11 @@
     },
     {
       "agent": "Macbeth04",
-      "commits": ["196139bab9f4f533a029ded0e178a9c0a6c8c8ca", "d8fce248d764712e6fd9f81731cf539dfeb14271"]
+      "commits": [
+        "196139bab9f4f533a029ded0e178a9c0a6c8c8ca",
+        "d8fce248d764712e6fd9f81731cf539dfeb14271",
+        "93b429310516a6b2f55ef622ef7b0f8342d6c1d9"
+      ]
     },
     {
       "agent": "Macbeth06",
