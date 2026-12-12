@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { formatUnits } from '../../packages/domain/src/money.ts';
-import { wallets, type Proof, type Simulation } from '../../packages/multichain/src/portfolio.ts';
+import { wallets, type Proof } from '../../packages/multichain/src/portfolio.ts';
 import { accountOf, accounts, decimals, u64 } from '../../packages/solana/src/accounts.ts';
 import {
   balance,
@@ -12,10 +12,11 @@ import {
   type Order,
 } from '../../packages/solana/src/market.ts';
 import { vaultInstruction } from '../../packages/solana/src/vault.ts';
+import { verifyVaultBook, type BookSimulation } from './book.ts';
 
 const solanaWallets = new Map(wallets.filter((w) => w.network === 'solana').map((w) => [w.key, { ...w }]));
 
-export async function verifySolana(input: Simulation): Promise<Proof> {
+export async function verifySolana(input: BookSimulation): Promise<Proof> {
   const { wallet, key, strategy, side, raw, cashBefore, passBefore, lockedBefore } = input;
   const registered = solanaWallets.get(key);
   if (
@@ -35,10 +36,14 @@ export async function verifySolana(input: Simulation): Promise<Proof> {
     (strategy !== 'TSLA' && strategy !== 'AMZN') ||
     ![raw, cashBefore, passBefore, lockedBefore].every((n) => Number.isSafeInteger(n) && n >= 0) ||
     raw === 0 ||
-    passBefore + lockedBefore !== wallet.initialRaw ||
-    cashBefore > passBefore
+    (input.book === undefined && (passBefore + lockedBefore !== wallet.initialRaw || cashBefore > passBefore))
   )
     throw new Error('INVALID_SOLANA_ORDER');
+  if (input.book !== undefined) {
+    const proof = await verifyVaultBook(input, input.book);
+    if (proof === 'forge') throw new Error('INVALID_SOLANA_RECEIPT');
+    return proof;
+  }
   if (raw > (side === 'deposit' ? Math.min(cashBefore, passBefore) : lockedBefore)) {
     throw new Error('INSUFFICIENT');
   }

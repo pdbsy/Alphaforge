@@ -6,7 +6,8 @@ import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { AbiCoder, encodeBytes32String, keccak256 } from 'ethers';
 import { networks, wallets } from '../../packages/multichain/src/portfolio.ts';
-import type { Proof, Simulation } from '../../packages/multichain/src/types.ts';
+import type { Proof } from '../../packages/multichain/src/types.ts';
+import { verifyVaultBook, type BookSimulation } from './book.ts';
 
 const contracts = resolve(import.meta.dirname, '../../contracts');
 const checks = resolve(contracts, '../.checks/af-chain01');
@@ -16,7 +17,17 @@ const harness = join(import.meta.dirname, 'MultichainVault.t.sol');
 const execute = promisify(execFile);
 const registry = new Map(wallets.map((wallet) => [wallet.key, { ...wallet }]));
 
-function request({ key, wallet, strategy, side, raw, cashBefore, passBefore, lockedBefore }: Simulation) {
+function request({
+  key,
+  wallet,
+  strategy,
+  side,
+  raw,
+  cashBefore,
+  passBefore,
+  lockedBefore,
+  book,
+}: BookSimulation) {
   const registered = registry.get(key);
   const chainId = networks.find((network) => network.key === registered?.network)?.chainId;
   if (
@@ -36,10 +47,11 @@ function request({ key, wallet, strategy, side, raw, cashBefore, passBefore, loc
   // Cash can also back the other strategy. PASS is unique to this strategy.
   if (
     ![raw, cashBefore, passBefore, lockedBefore].every((n) => Number.isSafeInteger(n) && n >= 0) ||
-    passBefore + lockedBefore !== registered.initialRaw ||
-    cashBefore + lockedBefore > registered.initialRaw ||
     raw === 0 ||
-    raw > (side === 'deposit' ? Math.min(cashBefore, passBefore) : lockedBefore)
+    (book === undefined &&
+      (passBefore + lockedBefore !== registered.initialRaw ||
+        cashBefore + lockedBefore > registered.initialRaw ||
+        raw > (side === 'deposit' ? Math.min(cashBefore, passBefore) : lockedBefore)))
   )
     throw new Error('INVALID_EVM_BALANCE');
 
@@ -133,8 +145,12 @@ async function simulate(chainId: number, payload: string, work: string): Promise
   return { engine: 'Forge EVM', units };
 }
 
-export async function verifyEvm(input: Simulation): Promise<Proof> {
+export async function verifyEvm(input: BookSimulation): Promise<Proof> {
   const { chainId, payload } = request(input);
+  if (input.book !== undefined) {
+    const proof = await verifyVaultBook(input, input.book);
+    if (proof !== 'forge') return proof;
+  }
   let work: string;
   try {
     await checkTools();
