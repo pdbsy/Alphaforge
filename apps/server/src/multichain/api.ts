@@ -3,6 +3,9 @@ import { demoVenues } from '../../../../packages/multichain/src/venues.ts';
 import type { Plan, RequestPlan, Verify } from '../../../../packages/multichain/src/types.ts';
 import type { VaultStore } from './store.ts';
 
+// Bound distinct outstanding orders per service. This limit is independent
+// from the database transaction that protects funds across processes.
+const maxActiveOrders = 4;
 const orders = '/api/portfolio/orders';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const conflict = new Set(['INSUFFICIENT', 'QUOTE_CHANGED', 'IDEMPOTENCY', 'ORDER_BUSY', 'STALE_STATE']);
@@ -13,6 +16,7 @@ function respond(res: ServerResponse, status: number, data: unknown) {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
+      'Cross-Origin-Resource-Policy': 'same-origin',
     })
     .end(JSON.stringify(data));
 }
@@ -65,6 +69,8 @@ export function portfolioHandler(store: VaultStore, verify: Verify) {
   return async function portfolio(req: IncomingMessage, res: ServerResponse) {
     const error = (status: number, code: string) => respond(res, status, { error: code });
     const url = req.url ?? '';
+    const sameOrigin = req.headers.origin === 'http://' + req.headers.host;
+    if (req.headers.origin !== undefined && !sameOrigin) return error(403, 'ORIGIN');
     if (req.method === 'GET' && (url === '/api/portfolio' || url === '/api/portfolio/venues')) {
       try {
         return respond(res, 200, url === '/api/portfolio' ? store.view() : await demoVenues());
@@ -80,7 +86,7 @@ export function portfolioHandler(store: VaultStore, verify: Verify) {
       url === orders + '/' + key + '/' + action;
     if (url !== orders && !follow) return error(404, 'NOT_FOUND');
     if (req.method !== 'POST') return error(405, 'METHOD_NOT_ALLOWED');
-    if (req.headers.origin !== 'http://' + req.headers.host) return error(403, 'ORIGIN');
+    if (!sameOrigin) return error(403, 'ORIGIN');
     if (req.headers['content-type']?.split(';')[0] !== 'application/json') return error(415, 'CONTENT_TYPE');
     let id: string;
     try {
@@ -91,8 +97,12 @@ export function portfolioHandler(store: VaultStore, verify: Verify) {
         id = key;
       } else {
         validate(input);
-        id = store.reserve(input).id;
+        id = input.id;
       }
+      // Do not reserve a new order that cannot be started. Duplicate requests
+      // still pass through reserve() for the idempotency and quote checks.
+      if (!inFlight.has(id) && inFlight.size >= maxActiveOrders) return error(429, 'ORDER_BUSY');
+      if (!follow) store.reserve(input);
     } catch (e) {
       const code = e instanceof Error ? e.message : 'BAD_REQUEST';
       if (conflict.has(code)) return error(409, code);

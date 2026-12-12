@@ -76,3 +76,72 @@ test('shared portfolio HTTP boundary binds the preview, retries one outstanding 
   assert.equal((await (await fetch(path + '/venues')).json()).book.coin, 'ETH');
   assert.equal((await fetch(path + '/venues/trade')).status, 404);
 });
+
+test(
+  'VM capacity is bounded before reservation and retry after overload spends only once',
+  { timeout: 12000 },
+  async (t) => {
+    const store = new VaultStore(':memory:');
+    const gate = Promise.withResolvers<Proof>();
+    const full = Promise.withResolvers<void>();
+    let calls = 0;
+    const server = createServer(
+      portfolioHandler(store, async () => {
+        if (++calls === 4) full.resolve();
+        return gate.promise;
+      }),
+    );
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(async () => {
+      gate.resolve({ engine: 'test', units: 1 });
+      server.closeAllConnections();
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+      store.close();
+    });
+    const address = server.address();
+    assert.ok(address && typeof address === 'object');
+    const origin = 'http://127.0.0.1:' + address.port;
+    const url = origin + '/api/portfolio';
+    const send = (body: unknown, path = '') =>
+      fetch(url + '/orders' + path, {
+        method: 'POST',
+        body: JSON.stringify(body),
+        headers: { 'Content-Type': 'application/json', Origin: origin },
+      });
+    const make = () => ({
+      id: randomUUID(),
+      amount: '1',
+      strategy: 'AMZN',
+      side: 'deposit',
+      keys: ['bsc:alice'],
+      expected: [{ key: 'bsc:alice', raw: 1000000 }],
+    });
+    const rows = [make(), make(), make(), make()];
+    const running = rows.map((q) => send(q));
+    await full.promise;
+    const request = make();
+    const busyRequest = send(request);
+    const busy = await Promise.race([
+      busyRequest,
+      new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('overloaded verification was not rejected')), 1500).unref();
+      }),
+    ]);
+    gate.resolve({ engine: 'test', units: 1 });
+    const results = await Promise.all(running);
+    assert.equal(busy.status, 429);
+    assert.equal((await busy.json()).error, 'ORDER_BUSY');
+    assert.deepEqual(
+      results.map((r) => r.status),
+      [200, 200, 200, 200],
+    );
+    assert.equal(store.view().orders.length, 4);
+    assert.equal(store.view().wallets[0]?.reserved, 0);
+    assert.equal(store.view().wallets[0]?.locked.AMZN, 4000000);
+    assert.equal((await send(request)).status, 200);
+    assert.equal((await send(request)).status, 200);
+    assert.equal(store.view().wallets[0]?.locked.AMZN, 5000000);
+    assert.equal((await fetch(url, { headers: { Origin: 'https://example.org' } })).status, 403);
+  },
+);
