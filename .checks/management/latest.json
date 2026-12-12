@@ -3,115 +3,115 @@
   "complete": true,
   "profile": "full",
   "branch": "macbeth01/AF-MULTICHAIN",
-  "commit": "d620f2bdcacb67a69d72069b3f4d033b60bf2c23",
-  "tree": "7aa23d199c8d20c81bd2a6918a9b3053d65475c6",
-  "startedAt": "2026-12-12T05:37:00.666Z",
-  "finishedAt": "2026-12-12T05:39:51.514Z",
+  "commit": "7f0ad53849bd0f29762ca388594eb961655fc808",
+  "tree": "d9d48040638ffff0df0302d3e1f25b83bfd6130a",
+  "startedAt": "2026-12-12T06:25:17.341Z",
+  "finishedAt": "2026-12-12T06:28:03.313Z",
   "checks": [
     {
       "id": "typecheck",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:37:00.666Z",
-      "finishedAt": "2026-12-12T05:37:07.889Z",
-      "durationMs": 7223,
+      "startedAt": "2026-12-12T06:25:17.341Z",
+      "finishedAt": "2026-12-12T06:25:23.697Z",
+      "durationMs": 6356,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/typecheck.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/typecheck.log"
     },
     {
       "id": "lint",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:37:07.982Z",
-      "finishedAt": "2026-12-12T05:37:15.185Z",
-      "durationMs": 7203,
+      "startedAt": "2026-12-12T06:25:23.742Z",
+      "finishedAt": "2026-12-12T06:25:29.166Z",
+      "durationMs": 5424,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/lint.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/lint.log"
     },
     {
       "id": "format",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:37:15.254Z",
-      "finishedAt": "2026-12-12T05:37:21.310Z",
-      "durationMs": 6056,
+      "startedAt": "2026-12-12T06:25:29.218Z",
+      "finishedAt": "2026-12-12T06:25:34.792Z",
+      "durationMs": 5574,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/format.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/format.log"
     },
     {
       "id": "unit",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:37:21.366Z",
-      "finishedAt": "2026-12-12T05:39:44.934Z",
-      "durationMs": 143568,
+      "startedAt": "2026-12-12T06:25:34.839Z",
+      "finishedAt": "2026-12-12T06:27:56.630Z",
+      "durationMs": 141791,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/unit.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/unit.log"
     },
     {
       "id": "integration",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:39:44.993Z",
-      "finishedAt": "2026-12-12T05:39:45.682Z",
-      "durationMs": 689,
+      "startedAt": "2026-12-12T06:27:56.686Z",
+      "finishedAt": "2026-12-12T06:27:57.506Z",
+      "durationMs": 820,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/integration.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/integration.log"
     },
     {
       "id": "e2e",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:39:45.731Z",
-      "finishedAt": "2026-12-12T05:39:46.238Z",
-      "durationMs": 507,
+      "startedAt": "2026-12-12T06:27:57.558Z",
+      "finishedAt": "2026-12-12T06:27:58.088Z",
+      "durationMs": 530,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/e2e.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/e2e.log"
     },
     {
       "id": "secret-scan",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:39:46.287Z",
-      "finishedAt": "2026-12-12T05:39:46.544Z",
-      "durationMs": 257,
+      "startedAt": "2026-12-12T06:27:58.141Z",
+      "finishedAt": "2026-12-12T06:27:58.475Z",
+      "durationMs": 334,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/secret-scan.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/secret-scan.log"
     },
     {
       "id": "public-metadata",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:39:46.590Z",
-      "finishedAt": "2026-12-12T05:39:48.867Z",
-      "durationMs": 2277,
+      "startedAt": "2026-12-12T06:27:58.524Z",
+      "finishedAt": "2026-12-12T06:28:01.023Z",
+      "durationMs": 2499,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/public-metadata.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/public-metadata.log"
     },
     {
       "id": "dependency-audit",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:39:48.913Z",
-      "finishedAt": "2026-12-12T05:39:50.262Z",
-      "durationMs": 1349,
+      "startedAt": "2026-12-12T06:28:01.072Z",
+      "finishedAt": "2026-12-12T06:28:01.989Z",
+      "durationMs": 917,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/dependency-audit.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/dependency-audit.log"
     },
     {
       "id": "build",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:39:50.325Z",
-      "finishedAt": "2026-12-12T05:39:51.093Z",
-      "durationMs": 768,
+      "startedAt": "2026-12-12T06:28:02.041Z",
+      "finishedAt": "2026-12-12T06:28:02.888Z",
+      "durationMs": 847,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/build.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/build.log"
     },
     {
       "id": "planning-consistency",
       "status": "PASS",
-      "startedAt": "2026-12-12T05:39:51.145Z",
-      "finishedAt": "2026-12-12T05:39:51.278Z",
-      "durationMs": 133,
+      "startedAt": "2026-12-12T06:28:02.943Z",
+      "finishedAt": "2026-12-12T06:28:03.072Z",
+      "durationMs": 129,
       "exitCode": 0,
-      "evidence": ".checks/management/2026-12-12T05-37-00-665Z-d620f2bdcacb/planning-consistency.log"
+      "evidence": ".checks/management/2026-12-12T06-25-17-340Z-7f0ad53849bd/planning-consistency.log"
     },
     {
       "id": "foundry",
       "status": "NOT_RUN",
-      "startedAt": "2026-12-12T05:39:51.328Z",
-      "finishedAt": "2026-12-12T05:39:51.328Z",
+      "startedAt": "2026-12-12T06:28:03.121Z",
+      "finishedAt": "2026-12-12T06:28:03.121Z",
       "durationMs": 0,
       "exitCode": null,
       "reason": "NOT_REGISTERED_IN_MANAGEMENT_COLLECTOR"
@@ -119,8 +119,8 @@
     {
       "id": "fuzz",
       "status": "NOT_RUN",
-      "startedAt": "2026-12-12T05:39:51.372Z",
-      "finishedAt": "2026-12-12T05:39:51.372Z",
+      "startedAt": "2026-12-12T06:28:03.168Z",
+      "finishedAt": "2026-12-12T06:28:03.168Z",
       "durationMs": 0,
       "exitCode": null,
       "reason": "NOT_REGISTERED_IN_MANAGEMENT_COLLECTOR"
@@ -128,8 +128,8 @@
     {
       "id": "invariant",
       "status": "NOT_RUN",
-      "startedAt": "2026-12-12T05:39:51.424Z",
-      "finishedAt": "2026-12-12T05:39:51.424Z",
+      "startedAt": "2026-12-12T06:28:03.216Z",
+      "finishedAt": "2026-12-12T06:28:03.216Z",
       "durationMs": 0,
       "exitCode": null,
       "reason": "NOT_REGISTERED_IN_MANAGEMENT_COLLECTOR"
@@ -137,8 +137,8 @@
     {
       "id": "slither",
       "status": "NOT_RUN",
-      "startedAt": "2026-12-12T05:39:51.470Z",
-      "finishedAt": "2026-12-12T05:39:51.470Z",
+      "startedAt": "2026-12-12T06:28:03.264Z",
+      "finishedAt": "2026-12-12T06:28:03.264Z",
       "durationMs": 0,
       "exitCode": null,
       "reason": "NOT_REGISTERED_IN_MANAGEMENT_COLLECTOR"
