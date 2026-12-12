@@ -1,0 +1,300 @@
+.af-desk {
+  --afd-ink: #302a23;
+  --afd-rust: #a7472d;
+  --afd-line: #c4b9a6;
+  --afd-paper: #fcf8ef;
+  --afd-muted: #706555;
+  --afd-serif: Georgia, 'Songti SC', 'SimSun', serif;
+  color: var(--afd-ink);
+  font:
+    14px/1.6 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 20px 0 32px;
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.af-desk *,
+.af-desk *::after,
+.af-desk *::before {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.af-desk.af-desk h2,
+.af-desk.af-desk h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  font: 700 28px/1.35 var(--afd-serif);
+  letter-spacing: -0.035em;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+.af-desk.af-desk h3 {
+  font-size: 21px;
+  justify-content: space-between;
+}
+.af-desk.af-desk small,
+.af-desk.af-desk dt,
+.af-desk.af-desk p {
+  font:
+    normal 12px/1.6 -apple-system,
+    BlinkMacSystemFont,
+    'PingFang SC',
+    sans-serif;
+  color: var(--afd-muted);
+  letter-spacing: 0;
+  margin: 0;
+}
+.af-desk .afd-toolbar,
+.af-desk .afd-row,
+.af-desk .afd-controls,
+.af-desk .afd-tabs {
+  display: flex;
+  gap: 8px 14px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.af-desk .afd-toolbar {
+  border-top: 2px solid var(--afd-ink);
+  padding-top: 16px;
+}
+.af-desk .afd-toolbar > div > small {
+  color: var(--afd-rust);
+  letter-spacing: 0.09em;
+  font-size: 11px;
+  font-weight: 700;
+}
+.af-desk .afd-controls {
+  align-items: end;
+}
+.af-desk .afd-controls a {
+  padding-block: 9px;
+}
+.af-desk.af-desk a {
+  font-weight: 650;
+  font-size: 13px;
+  color: var(--afd-rust);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.af-desk .afd-tabs {
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--afd-line);
+}
+.af-desk .afd-tabs a {
+  text-decoration: none;
+  color: var(--afd-muted);
+  padding: 5px 0;
+  border-bottom: 3px solid transparent;
+}
+.af-desk .afd-tabs a[aria-current] {
+  color: var(--afd-rust);
+  border-color: var(--afd-rust);
+}
+.af-desk .afd-balances,
+.af-desk .afd-metrics,
+.af-desk .afd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+.af-desk .afd-balances {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--afd-line);
+  padding: 15px 20px;
+  background: #e6e6d5;
+}
+.af-desk .afd-balances dd,
+.af-desk .afd-metrics dd {
+  font: 600 24px/1.25 var(--afd-serif);
+  margin: 3px 0 0;
+  letter-spacing: -0.02em;
+}
+.af-desk .afd-metrics dd {
+  font-size: 18px;
+}
+.af-desk .afd-price {
+  font: 700 34px/1.2 var(--afd-serif);
+  color: var(--afd-rust);
+}
+.af-desk .afd-card,
+.af-desk .afd-stack,
+.af-desk.af-desk fieldset {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.af-desk .afd-card {
+  padding: clamp(15px, 2vw, 24px);
+  background: var(--afd-paper);
+  border: 1px solid #998975;
+  border-radius: 3px 8px 4px 6px;
+  box-shadow: 2px 3px 0 #dbd1c0;
+}
+.af-desk .afd-row {
+  border-top: 1px dashed var(--afd-line);
+  padding-top: 10px;
+}
+.af-desk .afd-ticket {
+  border-top: 3px solid var(--afd-rust);
+}
+.af-desk.af-desk fieldset {
+  margin: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+.af-desk.af-desk label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--afd-ink);
+  font-weight: 600;
+  padding: 0;
+}
+.af-desk.af-desk select,
+.af-desk.af-desk input,
+.af-desk.af-desk button {
+  font: inherit;
+  margin: 0;
+  line-height: 1.5;
+  max-width: 100%;
+  min-height: 40px;
+  background: #fffdf7;
+  color: var(--afd-ink);
+  border: 1px solid #93826d;
+  border-image: none;
+  padding: 8px 11px;
+  border-radius: 3px;
+  appearance: auto;
+}
+.af-desk.af-desk input,
+.af-desk.af-desk select {
+  font-size: 15px;
+  width: 100%;
+}
+.af-desk.af-desk button {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.af-desk.af-desk .afd-primary {
+  background: var(--afd-rust);
+  border: 1px solid var(--afd-ink);
+  color: #fffaf2;
+  box-shadow: 2px 3px 0 var(--afd-ink);
+  padding: 10px 18px;
+}
+.af-desk.af-desk button:hover:not(:disabled) {
+  background: var(--afd-ink);
+  color: white;
+}
+.af-desk.af-desk :disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.af-desk.af-desk :focus-visible {
+  outline: 2px dashed var(--afd-rust);
+  outline-offset: 3px;
+}
+.af-desk .afd-check,
+.af-desk.af-desk .afd-alert {
+  background: #e4ead8;
+  padding: 12px 15px;
+  border-left: 3px solid #68754d;
+  color: #384228;
+  font-size: 14px;
+}
+.af-desk.af-desk .afd-alert {
+  background: #f6e2cb;
+  color: #6a361c;
+  border-color: var(--afd-rust);
+}
+.af-desk .afd-alert button {
+  margin-top: 8px;
+}
+.af-desk progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--afd-rust);
+}
+.af-desk .afd-history {
+  max-height: 310px;
+  overflow: auto;
+  padding: 3px;
+}
+.af-desk .afd-history details {
+  border-top: 1px dashed var(--afd-line);
+  padding: 10px 0;
+}
+.af-desk .afd-history summary {
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.af-desk .afd-history span {
+  margin-left: 12px;
+}
+@media (max-width: 760px) {
+  .af-desk .afd-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .af-desk .afd-ticket .afd-grid,
+  .af-desk .afd-balances {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .af-desk .afd-controls {
+    width: 100%;
+  }
+  .af-desk .afd-controls label {
+    width: 100%;
+  }
+  .af-desk .afd-balances dd {
+    font-size: 20px;
+  }
+  .af-desk .afd-history span {
+    display: block;
+  }
+  .af-desk .afd-balances {
+    padding: 12px 14px;
+  }
+}
+.af-desk .afd-account .afd-ticket {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.af-desk .afd-account .afd-stack {
+  align-content: stretch;
+}
+.af-desk .afd-account .afd-ticket fieldset {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.af-desk .afd-account .afd-ticket fieldset .afd-alert,
+.af-desk .afd-account .afd-ticket fieldset .afd-check {
+  grid-column: 1/-1;
+}
+.af-desk .afd-trade {
+  align-items: start;
+}
+@media (max-width: 760px) {
+  .af-desk .afd-account .afd-ticket fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

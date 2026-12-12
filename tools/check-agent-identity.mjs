@@ -5,6 +5,13 @@ import { resolve } from 'node:path';
 import { agentForBranch, MANAGER_INTEGRATIONS } from './agent-identity.mjs';
 import { validateCommitSetIdentity } from './agent-identity-set.mjs';
 import {
+  SOLANA_INTEGRATION,
+  MULTICHAIN_INTEGRATION,
+  verifyMultichainIntegration,
+  hasSolanaManifest,
+  verifySolanaIntegration,
+} from './solana-integration-identity.mjs';
+import {
   FAIR_LAUNCH_IMPORT,
   verifyPreservedSourceImport,
   verifyPreservedMasterImport,
@@ -173,6 +180,8 @@ export function check() {
       `${group.base_sha}..${group.head_sha}`,
       '--',
       ...MANAGER_INTEGRATIONS.map(({ task }) => `docs/management/agents/integrations/${task}.json`),
+      SOLANA_INTEGRATION.manifest,
+      MULTICHAIN_INTEGRATION.manifest,
     );
     if (
       manifestHistory ||
@@ -186,6 +195,39 @@ export function check() {
       )
     )
       throw new Error('Integration merge queue is not authorized without trusted PR/source binding');
+  }
+  if (branch === MULTICHAIN_INTEGRATION.branch || pull?.head?.ref === MULTICHAIN_INTEGRATION.branch) {
+    if (process.env.GITHUB_ACTIONS === 'true')
+      throw new Error('Multichain integration requires its anchored hosted event');
+    const exactHead = git('--no-replace-objects', 'rev-parse', '--verify', `${head}^{commit}`);
+    const result = verifyMultichainIntegration({ git, branch, head: exactHead, base, prTitle, pull });
+    console.log(
+      `Multichain integration identity: ${result.imported} original source and ${result.manager} manager records verified`,
+    );
+    return;
+  }
+  if (branch === SOLANA_INTEGRATION.branch || pull?.head?.ref === SOLANA_INTEGRATION.branch) {
+    const read = (...args) => git('--no-replace-objects', ...args);
+    const exactHead = read('rev-parse', '--verify', `${head}^{commit}`);
+    if (pull && (pull.head.ref !== branch || pull.head.sha !== exactHead))
+      throw new Error('Solana integration rejects overridden PR branch or head');
+    if (hasSolanaManifest(read, exactHead)) {
+      if (process.env.GITHUB_ACTIONS === 'true')
+        throw new Error('Solana integration requires its anchored hosted event');
+      const result = verifySolanaIntegration({ git, branch, head: exactHead, base, prTitle, pull });
+      console.log(
+        `Solana integration identity: ${result.imported} original source and ${result.manager} manager records verified`,
+      );
+      return;
+    }
+    // The original single-manager candidate predates the source manifest.
+    // Check the entire branch so a narrow push range cannot hide a worker merge.
+    read('merge-base', '--is-ancestor', SOLANA_INTEGRATION.base, exactHead);
+    validateCommitSetIdentity({
+      branch,
+      prTitle,
+      commits: commitsInRange(SOLANA_INTEGRATION.base, exactHead),
+    });
   }
   if (MANAGER_INTEGRATIONS.some((profile) => profile.branch === branch)) {
     if (

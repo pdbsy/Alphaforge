@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { evaluateSlitherAdmissions } from '../tools/ci/slither-review.mjs';
@@ -278,4 +278,62 @@ test('v2 rejects relabeling a finding to another file that is already reviewed a
           /SLITHER_FINDING_SOURCE_BINDING/,
         );
     });
+});
+
+test('only the bound static review can be used during the second window, never for execution', () => {
+  const root = realpathSync(join(import.meta.dirname, '..'));
+  const review = JSON.parse(readFileSync(join(root, 'contracts/deployment/slither-admissions.json'), 'utf8'));
+  const detectors = review.findings.map(
+    ({ id, check, confidence, impact, elementType = 'function', function: target }) => ({
+      id,
+      check,
+      confidence,
+      impact,
+      elements: [
+        {
+          type: elementType,
+          name: target.split('.').at(-1),
+          type_specific_fields: { parent: { name: target.split('.')[0] } },
+          source_mapping: { filename_relative: review.findingSourcePaths[id].slice('contracts/'.length) },
+        },
+      ],
+    }),
+  );
+  const evaluate = (at, scope = review, context, items = detectors) =>
+    evaluateSlitherAdmissions(
+      { success: true, error: null, results: { detectors: items } },
+      scope,
+      root,
+      at,
+      context,
+    );
+  const start = Date.parse('2026-12-12T06:03:43Z');
+  const stop = Date.parse('2027-01-11T00:00:00Z');
+  const execution = { chainId: 46630, environment: 'ONCHAIN_TESTNET' };
+  assert.equal(evaluate(Date.parse('2026-10-31T23:59:59Z'), review, execution).admitted, 53);
+  for (const at of [Date.parse('2026-11-01T00:00:00Z'), start - 1, stop, stop + 1, NaN])
+    assert.throws(() => evaluate(at));
+  for (const at of [start, stop - 1]) {
+    const result = evaluate(at);
+    assert.equal(result.admitted, 53);
+    assert.equal(result.deploymentAuthorized, false);
+    assert.throws(() => evaluate(at, review, execution));
+  }
+  for (const mutation of [
+    { ...review, expiresAt: '2028-01-01T00:00:00Z' },
+    { ...review, staticRenewal: { ...review.staticRenewal, expiresAt: '2028-01-01T00:00:00Z' } },
+    { ...review, staticRenewal: { ...review.staticRenewal, validFrom: review.expiresAt } },
+    { ...review, staticRenewal: { ...review.staticRenewal, purpose: 'EXECUTION' } },
+    { ...review, findings: review.findings.slice(1) },
+  ])
+    assert.throws(() =>
+      evaluate(start, mutation, undefined, detectors.slice(mutation.findings.length === 53 ? 0 : 1)),
+    );
+  for (const changed of [
+    [],
+    detectors.slice(1),
+    [...detectors, detectors[0]],
+    [{ ...detectors[0], impact: 'High' }, ...detectors.slice(1)],
+  ])
+    assert.throws(() => evaluate(start, review, undefined, changed));
 });

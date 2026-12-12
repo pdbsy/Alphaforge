@@ -1,9 +1,11 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { analyzeHtmlSource } from './html-source-ranges.mjs';
 export const normalizeStyles = (text) => text.replace(/(\s)style=/g, '$1data-user-style=');
-export async function importUserUI(source, output, assetOutput = join(output, 'public')) {
+export async function importUserUI(source, output, assetOutput = join(output, 'public'), research = false) {
+  const name = research ? 'research-ui' : 'user-ui';
   const ranges = analyzeHtmlSource(source);
   const styles = ranges.styles;
   const scripts = ranges.scripts.filter((script) => script.kind === 'inline');
@@ -24,10 +26,14 @@ export async function importUserUI(source, output, assetOutput = join(output, 'p
   for (const range of replacements)
     shell = shell.slice(0, range.start) + range.replacement + shell.slice(range.end);
   shell = normalizeStyles(shell);
+  if (research)
+    shell = shell
+      .replaceAll('/user-ui.', '/research-ui.')
+      .replace('<head>', '<head><meta name="alphaforge-research" content="local">');
   await mkdir(assetOutput, { recursive: true });
-  await writeFile(join(assetOutput, 'user-ui.css'), styles[0].text);
-  await writeFile(join(assetOutput, 'user-ui.js'), normalizeStyles(scripts[0].text));
-  await writeFile(join(output, 'index.html'), shell);
+  await writeFile(join(assetOutput, name + '.css'), styles[0].text);
+  await writeFile(join(assetOutput, name + '.js'), normalizeStyles(scripts[0].text));
+  await writeFile(join(output, research ? 'research.html' : 'index.html'), shell);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   await importUserUI(
@@ -35,4 +41,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.argv[3] || 'apps/web',
     process.argv[4] || 'build/ui-import',
   );
+  if (process.argv.length === 2) {
+    // Preserve the six research examples at 15d2a210e4a23ff16eb9270bde7c23b3657a441f.
+    // Their mock trading state must never replace or import the stock profile.
+    const source = await readFile('apps/web/prototype/AlphaForge_Research_EN.html', 'utf8');
+    if (
+      createHash('sha256').update(source).digest('hex') !==
+      'abd0d7671d4af239c3e33cafebd3084e16372c7865681ad1e47c57eccd2c2b80'
+    )
+      throw Error('RESEARCH_SOURCE_MISMATCH');
+    const isolated = source.replaceAll(
+      /alphaforge\.(?=prototype\.v[23]|passmarket\.v3|home-concept\.v1)/g,
+      'alphaforge.research.',
+    );
+    await importUserUI(isolated, 'apps/web', 'build/ui-import', true);
+  }
 }

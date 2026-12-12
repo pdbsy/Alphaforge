@@ -1,0 +1,7 @@
+# Local offline execution, CPython 3.12.9. Wheel hashes from the versioned PyPI releases.
+solders==0.26.0 \
+    --hash=sha256:9c1a0ef5daa1a05934af5fb6e7e32eab7c42cede406c80067fee006f461ffc4a \
+    --hash=sha256:36e6a769c5298b887b7588edb171d93709a89302aef75913fe893d11c653739d \
+    --hash=sha256:5466616610170aab08c627ae01724e425bcf90085bc574da682e9f3bd954900b
+typing-extensions==4.15.0 --hash=sha256:f0fa19c6845758ab08074a0cfa8b7aecb71c999ca73d62883bc25cc018c4e548
+jsonalias==0.1.1 --hash=sha256:a56d2888e6397812c606156504e861e8ec00e188005af149f003c787db3d3f18

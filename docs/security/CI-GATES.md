@@ -62,3 +62,11 @@ The emitted report preserves `history.state: FAIL`, its complete sanitized findi
 ## AF-TESTNET-PREP exact Testnet admission
 
 The current user approved an exact nine-finding Testnet Slither admission through 2026-11-01, recorded in docs/specs/AF-TESTNET-SLITHER-REVIEW.md and contracts/deployment/slither-admissions.json. The contract gate retains the complete raw report and verifies exact source/tool/findings/expiry; no detector is suppressed. Any new, changed, expired or unreviewed finding still fails. The original phase-one ABI and strict unrelated checks remain intact. This is user-approved bounded admission and local technical review, not independent security approval or external-chain acceptance.
+
+## 2026-12-12 review of two historical Gitleaks dispositions
+
+The user authorized a limited renewal for GITLEAKS-FP-001 and GITLEAKS-PUBLIC-DEPLOYMENT-001 from 2026-12-12T05:22:47Z until 2027-01-11T00:00:00Z, exclusive. The original October expiry and the intervening gap remain in force. Neither window renews automatically.
+
+At source `a6465f0409912deaed5f0598077955bd449ad491`, the prior gate failed. Macbeth06 independently reconciled 29 historical and 14 current findings. One occurrence is the reviewed handoff tree. Two historical groups and one current group refer to the same immutable public deployment file, with fourteen positions and four distinct public addresses per group. Verification included all original object hashes and calculation of all fifteen deployment addresses. The new historical deployment window accepts only the two reviewed commits. Current files still require the exact staged bytes and path. New or changed findings, incomplete proof, invalid times and expired exceptions cannot pass. Each report retains the raw classification and shows the effective window for each accepted disposition.
+
+The separate Fair Launch workflow may use public test keys only inside an isolated Linux runner with a disposable, loopback-only Anvil node. Public network submission, secrets, persistent accounts, deployment and mainnet remain excluded. This does not change any Slither decision.

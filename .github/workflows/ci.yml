@@ -110,6 +110,10 @@ jobs:
           architecture: arm64
           check-latest: false
       - run: node tools/ci/verify-contracts.mjs
+      - name: Build native Solana programs and exercise LiteSVM and Chrome locally
+        run: bash tools/solana/check-local.sh
+      - name: Verify shared balances across five local EVM profiles and LiteSVM in Chrome
+        run: npm run test:multichain:local
 
   contracts-m3-linux:
     runs-on: ubuntu-24.04

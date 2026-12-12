@@ -1,13 +1,13 @@
 # AF-CHAIN01: CPython 3.12, macOS arm64 wheel set; generated from downloaded wheel metadata.
 # Every dependency is pinned with its actual wheel SHA-256; no source builds.
 aiohappyeyeballs==2.7.1 --hash=sha256:9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472
-aiohttp==3.14.3 --hash=sha256:617105e2c3018ee38d0c8ce5ee3c84f621a6d8b9f723202aacaff28449ca91ee
+aiohttp==3.14.4 --hash=sha256:bf734016932d68e1324cfb638cac7a0866a83933a33badf15e836a7e24efb8c0
 aiosignal==1.4.0 --hash=sha256:053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e
 annotated-types==0.8.0 --hash=sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0
 attrs==26.1.0 --hash=sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309
 bitarray==3.11.0 --hash=sha256:3889cf12ae0c04076772c8be66655bfe5925003b44dec056b569a68a121f7e93
 cbor2==6.1.4 --hash=sha256:1fc15061553e4494dc10883237501e3402c645fe509248dd698e1faf2460d68b
-certifi==2026.7.22 --hash=sha256:62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775
+certifi==2026.10.18 --hash=sha256:73191c47aaa79da394e8fee2dbc2ec827432cab56311122c9e47abf79e390f62
 charset-normalizer==3.5.1 --hash=sha256:5b6d1386bf0096d26d3a863dc0a487a5b4eb9aa93cf5ba69683d29dde6b9d60f
 ckzg==2.1.8 --hash=sha256:98abe138d79886e3e1fbbaf05cdf0702a4351f242ad1a8b4802343c7ba149faa
 crytic-compile==0.3.11 --hash=sha256:10f99c5f03ab124a14603093d65e534b58f078999bc3a39997cb3588fa82f80b
@@ -46,4 +46,4 @@ urllib3==2.8.0 --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475
 wcwidth==0.8.3 --hash=sha256:d5b73dba6158a595ec9370350e7f2637bcac8d6c5e4fde34f30fcffb6103a5e4
 web3==7.16.0 --hash=sha256:760b2718c473980d70708c3593d9d28395db4b482f45e38a63a36fa028178f51
 websockets==15.0.1 --hash=sha256:0701bc3cfcb9164d04a14b149fd74be7347a530ad3bbf15ab2c678a2cd3dd9a2
-yarl==1.24.5 --hash=sha256:9d399bdcfb4a0f659b9b3788bbc89babe63d9a6a65aacdf4d4e7065ff2e6316c
+yarl==1.25.1 --hash=sha256:e029648f9c951db30e98a7d7ec90835db88ec4b32820efe2a9bdc2287e032eb6

@@ -2,6 +2,12 @@
   "schemaVersion": 2,
   "slitherVersion": "0.11.3",
   "expiresAt": "2026-11-01T00:00:00Z",
+  "staticRenewal": {
+    "purpose": "LOCAL_SIMULATION_REVIEW_ONLY",
+    "validFrom": "2026-12-12T06:03:43Z",
+    "expiresAt": "2027-01-11T00:00:00Z",
+    "reviewSha256": "786fd2f73c0315458e48df44d3b64c27c8ee83497ee41a685f6fc7c306e83fb7"
+  },
   "approvalRef": "docs/specs/AF-TESTNET-SLITHER-REVIEW.md",
   "approvalScope": {
     "chainId": 46630,

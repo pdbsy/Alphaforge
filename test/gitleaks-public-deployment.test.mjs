@@ -109,6 +109,11 @@ test('different source and merge-like commits qualify only through typed Git tre
     assert.equal(result.state, 'PASS');
     assert.equal(result.dispositions.length, 2);
     assert.equal(result.raw.findings.length, 28);
+    const renewed = adjudicate(scan, readGitleaksPublicDeploymentProof(dir, scan, { scope: 'history' }), {
+      observedAt: new Date('2027-01-01T00:00:00Z'),
+    });
+    assert.equal(renewed.state, 'FAIL');
+    assert.deepEqual(renewed.remainingScanValue.report, findings(extraCommit));
     const wrong = value(findings('f'.repeat(40)));
     assert.equal(readGitleaksPublicDeploymentProof(dir, wrong, { scope: 'history' }), null);
     assert.equal(adjudicate(wrong, realProof()).state, 'FAIL');
@@ -129,6 +134,29 @@ test('different source and merge-like commits qualify only through typed Git tre
     assert.equal(adjudicate(wrongBlob, realProof()).state, 'FAIL');
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('published deployment approval retains its original end and the subsequent gap', () => {
+  const scan = value(findings());
+  const proof = realProof(scan);
+  for (const [date, expected] of [
+    ['2026-10-19T23:59:59.999Z', 'PASS'],
+    ['2026-10-20T00:00:00Z', 'FAIL'],
+    ['2026-12-01T23:59:59.999Z', 'FAIL'],
+    ['2026-12-12T05:22:46.999Z', 'FAIL'],
+    ['2026-12-12T05:22:47Z', 'PASS'],
+    ['2027-01-10T23:59:59.999Z', 'PASS'],
+    ['2027-01-11T00:00:00Z', 'FAIL'],
+  ]) {
+    const result = adjudicate(scan, proof, { observedAt: new Date(date) });
+    assert.equal(result.state, expected, date);
+    if (expected === 'PASS' && date >= '2026-12-12') {
+      assert.equal(result.dispositions[0].validFrom, '2026-12-12T05:22:47Z');
+      assert.equal(result.dispositions[0].expiresAt, '2027-01-11T00:00:00Z');
+    }
+    assert.equal(result.raw.state, 'FAIL');
+    assert.equal(result.dispositions.length, expected === 'PASS' ? 1 : 0);
   }
 });
 
@@ -260,7 +288,7 @@ test('wrong rule, extra/duplicate/multiline findings, private key, wrong blob an
     'FAIL',
   );
   assert.equal(adjudicate(scan, null).state, 'FAIL');
-  for (const time of ['2026-10-09T23:59:59Z', occurrence.expiresAt, '2027-01-01T00:00:00Z'])
+  for (const time of ['2026-10-09T23:59:59Z', occurrence.expiresAt, '2027-01-11T00:00:00Z'])
     assert.equal(adjudicate(scan, proof, { observedAt: new Date(time) }).state, 'FAIL');
   assert.equal(adjudicate(scan, proof, { observedAt: new Date(NaN) }).state, 'FAIL');
 });

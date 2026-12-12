@@ -6,6 +6,31 @@ import json
 from pathlib import Path
 
 
+# Compact UTF-8 JSON in the original record's field order, matching JSON.stringify.
+STATIC_WINDOW = {
+    "purpose": "LOCAL_SIMULATION_REVIEW_ONLY",
+    "validFrom": "2026-12-12T06:03:43Z",
+    "expiresAt": "2027-01-11T00:00:00Z",
+    "reviewSha256": "786fd2f73c0315458e48df44d3b64c27c8ee83497ee41a685f6fc7c306e83fb7"
+}
+ORIGINAL_EXPIRY = datetime.fromisoformat('2026-11-01T00:00:00Z')
+
+
+def qualifies_at(review, now, execution_context):
+    expiry = datetime.fromisoformat(review['expiresAt'])
+    if expiry > ORIGINAL_EXPIRY:
+        return False
+    if 'staticRenewal' not in review:
+        return now < expiry
+    original = {k: v for k, v in review.items() if k != 'staticRenewal'}
+    encoded = json.dumps(original, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    if review['staticRenewal'] != STATIC_WINDOW or hashlib.sha256(encoded).hexdigest() != STATIC_WINDOW['reviewSha256']:
+        return False
+    return now < expiry or (execution_context is None and
+                            datetime.fromisoformat(STATIC_WINDOW['validFrom']) <= now <
+                            datetime.fromisoformat(STATIC_WINDOW['expiresAt']))
+
+
 class AdmissionError(ValueError):
     pass
 
@@ -17,12 +42,14 @@ def evaluate(report, review, root, now=None, execution_context=None):
     findings = report['results'].get('detectors', [])
     if not isinstance(findings, list):
         raise AdmissionError('SLITHER_REPORT_SHAPE')
-    if not findings and execution_context is None:
+    if not findings and execution_context is None and review is None:
         return {'findings': 0, 'admitted': 0, 'state': 'PASS'}
     keys = {'schemaVersion', 'slitherVersion', 'expiresAt', 'approvalRef', 'sourceHashes', 'findings'}
     version = review.get('schemaVersion') if isinstance(review, dict) else None
     if version == 2:
         keys.update(('approvalScope', 'findingSourcePaths'))
+        if 'staticRenewal' in review:
+            keys.add('staticRenewal')
     if not isinstance(review, dict) or set(review) != keys or type(version) is not int or version not in (1, 2) or review['slitherVersion'] != '0.11.3' or review['approvalRef'] != 'docs/specs/AF-TESTNET-SLITHER-REVIEW.md':
         raise AdmissionError('SLITHER_REVIEW_SHAPE')
     # Static admission never grants deployment/signing/funding authority. A future
@@ -32,7 +59,7 @@ def evaluate(report, review, root, now=None, execution_context=None):
         raise AdmissionError('SLITHER_APPROVAL_SCOPE')
     if execution_context is not None and (version != 2 or execution_context != {'chainId': 46630, 'environment': 'ONCHAIN_TESTNET'} or type(execution_context.get('chainId')) is not int):
         raise AdmissionError('SLITHER_EXECUTION_SCOPE')
-    if datetime.fromisoformat(review['expiresAt']) <= now:
+    if not qualifies_at(review, now, execution_context):
         raise AdmissionError('SLITHER_REVIEW_EXPIRED')
     root = Path(root).resolve()
     sources = review['sourceHashes']

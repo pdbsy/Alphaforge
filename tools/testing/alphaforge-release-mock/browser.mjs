@@ -251,7 +251,11 @@ export async function createBrowserHarness({ demo = false, viewport = { width: 1
     blockedRequests,
     requests,
     async goto(path = '/') {
-      await page.goto(origin + path);
+      // Exercise the public six-strategy research entry for its original demo
+      // scenarios. Keep the owner/session, Automata and testnet pages unchanged.
+      const target =
+        demo && (path === '/' || path.startsWith('/#')) ? '/research.html' + path.slice(1) : path;
+      await page.goto(origin + target);
       await page.locator('[data-release-mock]').waitFor();
     },
     async login() {

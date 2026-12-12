@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+const assets = ['user-ui.css', 'user-ui.js', 'research-ui.css', 'research-ui.js'];
 export default defineConfig({
   publicDir: '../../docs',
   plugins: [
@@ -8,12 +9,7 @@ export default defineConfig({
       name: 'alphaforge-user-ui-assets',
       configureServer(server) {
         server.middlewares.use(async (request, response, next) => {
-          const fileName =
-            request.url === '/user-ui.css'
-              ? 'user-ui.css'
-              : request.url === '/user-ui.js'
-                ? 'user-ui.js'
-                : null;
+          const fileName = assets.find((name) => request.url === '/' + name);
           if (!fileName) return next();
           try {
             response.statusCode = 200;
@@ -28,7 +24,7 @@ export default defineConfig({
         });
       },
       async generateBundle() {
-        for (const fileName of ['user-ui.css', 'user-ui.js']) {
+        for (const fileName of assets) {
           this.emitFile({
             type: 'asset',
             fileName,
@@ -43,6 +39,9 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       input: {
+        multichain: fileURLToPath(new URL('./multichain.html', import.meta.url)),
+        solana: fileURLToPath(new URL('./solana.html', import.meta.url)),
+        research: fileURLToPath(new URL('./research.html', import.meta.url)),
         product: fileURLToPath(new URL('./index.html', import.meta.url)),
         automata: fileURLToPath(new URL('./automata.html', import.meta.url)),
         referencePaper: fileURLToPath(new URL('./reference-paper.html', import.meta.url)),

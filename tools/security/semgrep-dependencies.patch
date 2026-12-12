@@ -1,0 +1,26 @@
+--- upstream/semgrep-1.177.0.dist-info/METADATA
++++ alphaforge/semgrep-1.177.0.dist-info/METADATA
+@@ -33,11 +33,11 @@
+ Requires-Dist: jsonschema~=4.25.1
+-Requires-Dist: mcp==1.29.0
+-Requires-Dist: opentelemetry-api~=1.37.0
+-Requires-Dist: opentelemetry-sdk~=1.37.0
+-Requires-Dist: opentelemetry-exporter-otlp-proto-http~=1.37.0
+-Requires-Dist: opentelemetry-instrumentation-requests~=0.58b0
+-Requires-Dist: opentelemetry-instrumentation-threading~=0.58b0
++Requires-Dist: mcp==1.30.0
++Requires-Dist: opentelemetry-api==1.45.2
++Requires-Dist: opentelemetry-sdk==1.45.2
++Requires-Dist: opentelemetry-exporter-otlp-proto-http==1.45.2
++Requires-Dist: opentelemetry-instrumentation-requests==0.66b2
++Requires-Dist: opentelemetry-instrumentation-threading==0.66b2
+ Requires-Dist: packaging>=21.0
+ Requires-Dist: peewee~=3.14
+-Requires-Dist: pyjwt[crypto]~=2.13.0
++Requires-Dist: pyjwt[crypto]~=2.15.0
+ Requires-Dist: requests~=2.22
+@@ -50,3 +50,3 @@
+ Requires-Dist: urllib3~=2.0
+-Requires-Dist: wcmatch~=8.3
++Requires-Dist: wcmatch==11.2
+ Requires-Dist: pywin32==311; sys_platform == "win32"

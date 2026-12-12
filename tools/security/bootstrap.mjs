@@ -93,9 +93,9 @@ export function validateDerivedWheel(artifact, tool) {
   const source = tool.wheels[artifact.derivedFrom];
   if (
     tool.version !== '1.177.0' ||
-    patch?.buildId !== 'AlphaForge-Semgrep-1.177.0-pyjwt-2.15-patch2' ||
+    patch?.buildId !== 'AlphaForge-Semgrep-1.177.0-dependencies-patch3' ||
     patch.recipe !== 'tools/security/patch_semgrep.py' ||
-    patch.patch !== 'tools/security/semgrep-pyjwt.patch' ||
+    patch.patch !== 'tools/security/semgrep-dependencies.patch' ||
     !/^[a-f0-9]{64}$/.test(patch.recipeSha256) ||
     !/^[a-f0-9]{64}$/.test(patch.patchSha256) ||
     !source ||
@@ -109,7 +109,7 @@ export function validateDerivedWheel(artifact, tool) {
     !source.filename.endsWith('.whl') ||
     !/^[a-f0-9]{64}$/.test(source.sha256) ||
     !/^[a-f0-9]{64}$/.test(artifact.sha256) ||
-    artifact.filename !== source.filename.replace('semgrep-1.177.0-', 'semgrep-1.177.0-1alphaforge2-')
+    artifact.filename !== source.filename.replace('semgrep-1.177.0-', 'semgrep-1.177.0-1alphaforge3-')
   )
     throw new Error('Unqualified AlphaForge wheel derivation');
   return source;

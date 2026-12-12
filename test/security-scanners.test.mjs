@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readOsvInventory } from '../tools/ci/check-osv.mjs';
 import { buildInventory, parsePythonLock, scannerTargets } from '../tools/security/inputs.mjs';
 import { verifyBytes, selectPlatform, validateDerivedWheel } from '../tools/security/bootstrap.mjs';
 import { classifySemgrep, classifyOSV, classifyGitleaks } from '../tools/security/results.mjs';
@@ -127,6 +128,45 @@ test('Python inventory rejects unpinned, unhashed, duplicate and executable requ
     pin('foo', '2') + pin('foo', '3'),
   ])
     assert.throws(() => parsePythonLock(text));
+});
+
+test('OSV records the Solana VM wheels and Linux Slither lock alongside the existing graphs', () => {
+  const { inventory, inputHashes } = readOsvInventory();
+  const solana = 'tools/solana/requirements-svm.txt';
+  const linux = 'contracts/requirements-slither-linux-x64.lock';
+  assert.equal(inventory.sourceCounts[solana], 3);
+  assert.ok(inventory.sourceCounts[linux] > 0);
+  for (const path of [solana, linux]) {
+    const lock = readFileSync(new URL('../' + path, import.meta.url));
+    assert.equal(inputHashes[path], createHash('sha256').update(lock).digest('hex'));
+  }
+  for (const name of ['solders', 'typing-extensions', 'jsonalias']) {
+    const packages = inventory.packages.filter(
+      (p) =>
+        p.ecosystem === 'PyPI' &&
+        p.name === name &&
+        inventory.packageSources[`PyPI:${name}:${p.version}`].includes(solana),
+    );
+    assert.equal(packages.length, 1, name);
+  }
+  assert.ok(inventory.sourceCounts['contracts/requirements-slither.lock'] > 0);
+  assert.ok(inventory.sourceCounts['tools/security/requirements-semgrep-darwin-arm64.lock'] > 0);
+  assert.ok(inventory.sourceCounts['tools/security/requirements-semgrep-linux-x64.lock'] > 0);
+  assert.ok(inventory.extraNpmEntries > 0 && inventory.browserEntries > 0);
+});
+
+test('OSV requires valid hashes on every continued requirements line', () => {
+  const first = 'example==1.0 ' + '\\' + '\r\n';
+  const hash = '--hash=sha256:' + 'a'.repeat(64);
+  assert.equal(parsePythonLock(first + '    ' + hash + ' ' + hash)[0].name, 'example');
+  for (const bad of [
+    first,
+    'example==1.0' + '\\' + '\n' + hash,
+    first + '--index-url=https://example.invalid',
+    first + hash + ' --hash=sha256:broken',
+  ]) {
+    assert.throws(() => parsePythonLock(bad));
+  }
 });
 
 test('OSV inventory preserves every ecosystem/version across graphs and maps tool inputs', () => {
@@ -570,6 +610,29 @@ test('scanner errors, missing reports and inconsistent finding exits cannot use 
   assert.equal(adjudicateGitleaksHistory({ status: 0, report: [] }, null, dispositionTime).state, 'PASS');
 });
 
+test('historical approval retains its original end and the subsequent gap', () => {
+  const proof = realExceptionProof();
+  const value = { status: 10, report: [approvedFinding] };
+  for (const [date, expected] of [
+    ['2026-10-19T23:59:59.999Z', 'PASS'],
+    ['2026-10-20T00:00:00Z', 'BLOCKED'],
+    ['2026-12-01T23:59:59.999Z', 'BLOCKED'],
+    ['2026-12-12T05:22:46.999Z', 'BLOCKED'],
+    ['2026-12-12T05:22:47Z', 'PASS'],
+    ['2027-01-10T23:59:59.999Z', 'PASS'],
+    ['2027-01-11T00:00:00Z', 'BLOCKED'],
+  ]) {
+    const result = adjudicateGitleaksHistory(value, proof, new Date(date));
+    assert.equal(result.state, expected, date);
+    if (expected === 'PASS' && date >= '2026-12-12') {
+      assert.equal(result.dispositions[0].validFrom, '2026-12-12T05:22:47Z');
+      assert.equal(result.dispositions[0].expiresAt, '2027-01-11T00:00:00Z');
+    }
+    assert.equal(result.raw.state, 'FAIL');
+    assert.equal(result.dispositions.length, expected === 'PASS' ? 1 : 0);
+  }
+});
+
 test('expired, premature or invalid exception time fails closed without changing a clean scan', () => {
   for (const time of [
     new Date('2026-10-20T00:00:00Z'),
@@ -693,12 +756,39 @@ test('artifact download stream enforces origin, size and hash before atomically 
   );
 });
 
+test('both Semgrep wheelhouses pin the same reviewed dependency releases and their platform hashes', () => {
+  const root = new URL('../', import.meta.url);
+  const { semgrep } = JSON.parse(readFileSync(new URL('planning/security-scanners.lock.json', root), 'utf8'));
+  const reviewed = {
+    certifi: '2026.10.18',
+    mcp: '1.30.0',
+    'opentelemetry-api': '1.45.2',
+    wcmatch: '11.2',
+  };
+  const graphs = Object.values(semgrep.platforms).map((platform) => {
+    const requirements = readFileSync(new URL(platform.requirements, root), 'utf8');
+    verifyBytes(Buffer.from(requirements), platform.requirementsSha256);
+    const packages = parsePythonLock(requirements);
+    const lines = new Set(requirements.trim().toLowerCase().split('\n'));
+    for (const filename of platform.wheelFiles) {
+      const wheel = semgrep.wheels[filename];
+      assert.ok(lines.delete(`${wheel.name.toLowerCase()}==${wheel.version} --hash=sha256:${wheel.sha256}`));
+    }
+    assert.equal(lines.size, 0);
+    const versions = Object.fromEntries(packages.map(({ name, version }) => [name, version]));
+    for (const [name, version] of Object.entries(reviewed)) assert.equal(versions[name], version);
+    return versions;
+  });
+  assert.equal(graphs.length, 2);
+  assert.deepEqual(graphs[0], graphs[1]);
+});
+
 test('AlphaForge wheel provenance refuses arbitrary recipes, nested sources and mislabeled builds', () => {
   const filename = 'semgrep-1.177.0-py3-none-any.whl';
   const source = { name: 'semgrep', version: '1.177.0', filename, sha256: 'a'.repeat(64) };
   const derived = {
     ...source,
-    filename: filename.replace('1.177.0-', '1.177.0-1alphaforge2-'),
+    filename: filename.replace('1.177.0-', '1.177.0-1alphaforge3-'),
     sha256: 'b'.repeat(64),
     derivedFrom: filename,
   };
@@ -706,10 +796,10 @@ test('AlphaForge wheel provenance refuses arbitrary recipes, nested sources and 
     version: '1.177.0',
     wheels: { [filename]: source },
     dependencyPatch: {
-      buildId: 'AlphaForge-Semgrep-1.177.0-pyjwt-2.15-patch2',
+      buildId: 'AlphaForge-Semgrep-1.177.0-dependencies-patch3',
       recipe: 'tools/security/patch_semgrep.py',
       recipeSha256: 'c'.repeat(64),
-      patch: 'tools/security/semgrep-pyjwt.patch',
+      patch: 'tools/security/semgrep-dependencies.patch',
       patchSha256: 'd'.repeat(64),
     },
   };

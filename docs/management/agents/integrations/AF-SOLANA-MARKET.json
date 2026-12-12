@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "repository": "pdbsy/Alphaforge",
+  "branch": "macbeth01/AF-SOLANA-MARKET",
+  "task": "AF-SOLANA-MARKET",
+  "base": "df7d200e09a31551180ff106d160f3b4ba897b7a",
+  "previous": "b6501ff87f4bd75ce31ed992128c54b4ed072b99",
+  "sources": [
+    {
+      "agent": "Macbeth02",
+      "commits": [
+        "018486be9fcc0531366287647a49a9b5f1bb2eaa",
+        "53a4dc9a22d9e40267ef4f3c8d6d1f8e96b136cd",
+        "d7439d4eb9dbcc633c1251e281a386ef60f36559",
+        "e23f559dea2b381e48f3dbd375060f36adafe656"
+      ]
+    },
+    {
+      "agent": "Macbeth03",
+      "commits": [
+        "9c0cdbed1c30a80f17c7387a4e60d2d98b913b23",
+        "a00bb40d0c7361ed90c983296ac96c262a14091d",
+        "98a706cbe264944dc27f6a7fcf5c260ba86987eb"
+      ]
+    },
+    {
+      "agent": "Macbeth04",
+      "commits": ["ff1c06f27fc1a3b3c89bb877486ffbcab4d9b7a2"]
+    },
+    {
+      "agent": "Macbeth06",
+      "commits": [
+        "25351d664ab8e20483d56159f8aaf8c1ee563825",
+        "deef762b35992df8907f20025b64119067d01b12",
+        "2dbb3b6e37dd2567013a82d82d8465aa08ce8b8c",
+        "fc0c7fe5bd0083d3c27ef75aa23edd6121c56f91"
+      ]
+    },
+    {
+      "agent": "Macbeth07",
+      "commits": ["1c3a3fd385bb07a85a976aa04e129fad4e510dbf"]
+    },
+    {
+      "agent": "Macbeth08",
+      "commits": [
+        "68563ca24b4160d55d9a46c00a7a267c8947d7db",
+        "c2aed446f1955a21d6f147159d380ba24a363b8d",
+        "68be6453bef2ff0f6c2968bda7b3e03cbcd17d36",
+        "41b83d4bc9f4a03a97ea2c142975557bf63772f2"
+      ]
+    }
+  ]
+}

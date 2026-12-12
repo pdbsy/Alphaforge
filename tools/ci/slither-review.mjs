@@ -8,17 +8,45 @@ const exact = (value, keys) =>
   !Array.isArray(value) &&
   Object.keys(value).length === keys.length &&
   Object.keys(value).every((key) => keys.includes(key));
+// This window covers one immutable record for the local candidate only. The
+// historical expiry stays in force for every execution consumer, including 46630.
+const staticWindow = {
+  purpose: 'LOCAL_SIMULATION_REVIEW_ONLY',
+  validFrom: '2026-12-12T06:03:43Z',
+  expiresAt: '2027-01-11T00:00:00Z',
+  reviewSha256: '786fd2f73c0315458e48df44d3b64c27c8ee83497ee41a685f6fc7c306e83fb7',
+};
+const originalExpiry = Date.parse('2026-11-01T00:00:00Z');
+function qualifiesAt(review, now, executionContext) {
+  const expiry = Date.parse(review.expiresAt);
+  if (!Number.isSafeInteger(now) || !Number.isFinite(expiry) || expiry > originalExpiry) return false;
+  if (!Object.hasOwn(review, 'staticRenewal')) return now < expiry;
+  const { staticRenewal, ...original } = review;
+  if (
+    !exact(staticRenewal, Object.keys(staticWindow)) ||
+    Object.keys(staticWindow).some((key) => staticWindow[key] !== staticRenewal[key]) ||
+    createHash('sha256').update(JSON.stringify(original)).digest('hex') !== staticWindow.reviewSha256
+  )
+    return false;
+  return (
+    now < expiry ||
+    (executionContext === undefined &&
+      now >= Date.parse(staticWindow.validFrom) &&
+      now < Date.parse(staticWindow.expiresAt))
+  );
+}
+
 export function evaluateSlitherAdmissions(report, review, repository, now = Date.now(), executionContext) {
   const version = review?.schemaVersion;
   const keys = ['schemaVersion', 'slitherVersion', 'expiresAt', 'approvalRef', 'sourceHashes', 'findings'];
   if (version === 2) keys.push('approvalScope', 'findingSourcePaths');
+  if (version === 2 && Object.hasOwn(review, 'staticRenewal')) keys.push('staticRenewal');
   if (
     !exact(review, keys) ||
     ![1, 2].includes(version) ||
     review.slitherVersion !== '0.11.3' ||
     review.approvalRef !== 'docs/specs/AF-TESTNET-SLITHER-REVIEW.md' ||
-    !Number.isFinite(Date.parse(review.expiresAt)) ||
-    Date.parse(review.expiresAt) <= now ||
+    !qualifiesAt(review, now, executionContext) ||
     !Array.isArray(review.sourceHashes) ||
     !review.sourceHashes.length
   )

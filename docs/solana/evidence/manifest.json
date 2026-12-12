@@ -1,0 +1,114 @@
+{
+  "scope": "Local Solana edition, single-operator engineering verification",
+  "repository": "pdbsy/Alphaforge",
+  "base": "df7d200e09a31551180ff106d160f3b4ba897b7a",
+  "source": "78d1549ecd1bbfc73b3481b4bc6f1f7b9dc376df",
+  "tree": "88317de39d82d1362bd1b87890e546233c4fd51f",
+  "branch": "codex/alphaforge-solana-local",
+  "environment": {
+    "os": "macOS arm64",
+    "node": "24.21.0",
+    "npm": "11.19.1",
+    "python": "3.12.9",
+    "solders": "0.26.0"
+  },
+  "lockSha256": "5f12d572538c559793a1965ab8b612a5fb730c84483a101c70f25aa658297650",
+  "nativeImageSha256": "a1d2b25fff9ebdf096a65de355056241201fb102917d26317dea9ffa50e2a442",
+  "checks": [
+    {
+      "id": "browser",
+      "command": ["node", "tools/solana/check-browser.mjs"],
+      "exitCode": 0,
+      "logSha256": "b9a3c3eaaab1d1d0b92609fc5d4fe3e4f71672ac77a3b7c42b0c5853448343ba"
+    },
+    {
+      "id": "build",
+      "command": ["npm", "run", "build:web"],
+      "exitCode": 0,
+      "logSha256": "57b908dc382ecdf632616a573b4a359b9a3d4a069110c250f394df83ff1135c6"
+    },
+    {
+      "id": "dashboard",
+      "command": ["npm", "run", "management:check"],
+      "exitCode": 1,
+      "logSha256": "5a11fe448069ca46f1ade746767c7364977990c916b430e0a03b548fc1ab9e44"
+    },
+    {
+      "id": "format",
+      "command": ["npm", "run", "format:check"],
+      "exitCode": 0,
+      "logSha256": "ff037a0c2db2ebb4c2444f87ee6b8fa32e15250dc00f90a7dc4c57834beb82e8"
+    },
+    {
+      "id": "legacy-regression",
+      "command": [
+        "node",
+        "--test",
+        "test/domain.test.ts",
+        "test/robinhood-chain.test.ts",
+        "test/pool-spot-price.test.ts",
+        "test/payment-estimate.test.ts"
+      ],
+      "exitCode": 0,
+      "logSha256": "e9aa7537ecbee43507664c259ebc8168f6f8d5e27ef678803466ffda5f76214c"
+    },
+    {
+      "id": "lint",
+      "command": ["npm", "run", "lint"],
+      "exitCode": 0,
+      "logSha256": "fcbadef52cfd75d63be42f230222655fb4f63a3916164157e43956728eb448c1"
+    },
+    {
+      "id": "native-svm",
+      "command": [".checks/solana-svm/bin/python", "-I", "tools/solana/verify_svm.py"],
+      "exitCode": 0,
+      "logSha256": "0dbace2743d208823f5c5cbe00fe4a57b45228938bfee823af168f338c1d9a9e"
+    },
+    {
+      "id": "planning",
+      "command": ["npm", "run", "planning:check"],
+      "exitCode": 0,
+      "logSha256": "5e18242751783162cf65361d03e1e133b3672aa31adec0338b2311bd066702c5"
+    },
+    {
+      "id": "privacy",
+      "command": ["npm", "run", "privacy:check"],
+      "exitCode": 0,
+      "logSha256": "cba5093b01bf94ccccf42e256f76f4e4ea5f958b29e2d21a135e0b65bd0e63a7"
+    },
+    {
+      "id": "sbf-rebuild",
+      "command": ["python3.12", "-I", "tools/solana/build_vault.py", "<verified-llvm>", "<verified-sdk>"],
+      "exitCode": 0,
+      "logSha256": "e4b2a99e405bc995df582134e04e069141dcb52c8147a86b65e87a37e82ae495"
+    },
+    {
+      "id": "secrets",
+      "command": ["npm", "run", "secrets:check"],
+      "exitCode": 0,
+      "logSha256": "991d869bbad16cd088f70c9101807a7ca0e22d339b79335a6062aa380a039db2"
+    },
+    {
+      "id": "solana-unit",
+      "command": ["npm", "run", "test:solana"],
+      "exitCode": 0,
+      "logSha256": "4b1a451c6bb1cebb3bef954625df13f10b5fad85c66bd03aace2dd87523d572a"
+    },
+    {
+      "id": "supply",
+      "command": ["npm", "run", "supply:check"],
+      "exitCode": 1,
+      "logSha256": "2f8527fa8617ccf2672550a8f1a6c97dd99fccd1bee190416fc5e745a32186eb"
+    },
+    {
+      "id": "types",
+      "command": ["npm", "run", "typecheck"],
+      "exitCode": 0,
+      "logSha256": "2a6a2c0222a96232b5dd3dea2c3e4411abfc22401c3a741d0a8e3f88ad508016"
+    }
+  ],
+  "independentReview": "NOT_RUN",
+  "publicChain": "NOT_RUN",
+  "managementCollection": "NOT_RUN: existing unit profile includes signing fixtures",
+  "rawLogs": ".checks/solana-acceptance/78d1549ecd1bbfc73b3481b4bc6f1f7b9dc376df/"
+}

@@ -1,0 +1,125 @@
+.af-workshop .workbench-links {
+  display: flex;
+  gap: clamp(10px, 2vw, 28px);
+  align-items: center;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+  font-size: 13px;
+  font-weight: 650;
+}
+.af-workshop .workbench-links a {
+  text-decoration: none;
+  color: inherit;
+  padding: 5px 0;
+  white-space: nowrap;
+}
+.af-workshop .workbench-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.af-workshop .workbench-links a:first-child {
+  color: #215f4a;
+}
+.af-workshop .topline {
+  min-height: 39px;
+  height: auto;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.af-workshop .workshop-strategy .trade-lower {
+  margin: 32px 0 0;
+}
+.af-workshop .workshop-market {
+  margin-top: 30px;
+}
+.af-workshop .account-tabs + div {
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .af-workshop .topline {
+    display: flex;
+    min-height: 35px;
+  }
+  .af-workshop .topline > span {
+    display: none;
+  }
+  .af-workshop .workbench-links {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    gap: 5px;
+    font-size: 12px;
+  }
+}
+.af-workshop .af-tape-header,
+.af-workshop .af-tape-header > div,
+.af-workshop .af-tape-header label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.af-workshop .af-tape-header {
+  justify-content: space-between;
+  font-size: 12px;
+}
+.af-workshop .af-tape-header label {
+  white-space: nowrap;
+}
+.af-workshop .af-tape-header select {
+  max-width: 98px;
+  min-height: 32px;
+}
+.af-workshop .af-tape-header button {
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  font-weight: 700;
+}
+.af-workshop .af-tape-header button[aria-pressed='true'] {
+  border-bottom: 2px solid #ac482c;
+  color: #ac482c;
+}
+.af-workshop .af-tape strong {
+  color: #235f49;
+  font:
+    700 23px Georgia,
+    serif;
+}
+.af-workshop .af-tape p {
+  font-size: 13px;
+  margin: 7px 0;
+}
+.af-workshop .af-tape progress,
+.af-workshop .af-tape svg {
+  display: block;
+  width: 100%;
+  accent-color: #ac482c;
+}
+.af-workshop .af-tape progress {
+  height: 9px;
+  margin: 10px 0 5px;
+}
+.af-workshop .af-tape svg {
+  cursor: crosshair;
+}
+
+.af-workshop .research-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #827865;
+  padding: 24px 0;
+}
+.af-workshop .research-link p {
+  margin: 5px 0 0;
+  color: #665d50;
+  font-size: 14px;
+}
+@media (max-width: 420px) {
+  .af-workshop .workbench-links {
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+}

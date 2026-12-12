@@ -1,5 +1,15 @@
 # AlphaForge Testnet Slither Finding Review
 
+## Local multichain candidate review, 12 December 2026
+
+The user accepted the same residual risks for static review of the local simulation candidate only. This additional window starts at 2026-12-12T06:03:43Z inclusive and ends at 2027-01-11T00:00:00Z exclusive. The gap from 2026-11-01T00:00:00Z remains unapproved. Every execution context retains the original expiry, including Robinhood Chain Testnet 46630. No signing, broadcast, deployment, mainnet or real funds are authorized.
+
+The original 53 entries, their element and source bindings, and all 55 source and test digests remain unchanged. The full historical JSON file at 229d3f5f2f0908631a7cd2dd8466307728da0e32 hashes to `30ed04dedca1c58220fa85a2c70d121886463a049a2de5d1217bfd8a363cd79b`. Both evaluators bind the original object excluding only `staticRenewal`, serialized as compact UTF-8 with the original key order, to `786fd2f73c0315458e48df44d3b64c27c8ee83497ee41a685f6fc7c306e83fb7`. Neither evaluator grants a new execution window.
+
+Review covered 22 medium, 23 low and eight informational findings. The 19 medium exact-settlement checks and three call-order findings retain their residual dependencies on asset behavior, guard coverage, pricing, and externally observable intermediate state. The settlement tests include short delivery, approval rollback, reference interfaces and callback guards. The reserve's price getter returns one uint256, while the two feed getters return a tuple. This corrects the historical interface description without changing the accepted objects. Simulation evidence cannot certify external contracts.
+
+## Historical testnet review
+
 State: **USER_APPROVED_TESTNET_ONLY**. The user directly confirmed this exact nine-finding scope on 2026-10-02, through 2026-11-01. This is Macbeth01 self-review with actual local behavioral tests; it is not independent security approval. No detector is suppressed. This document records a concrete proposal for the isolated Testnet-only contracts, through 2026-11-01. Mainnet remains excluded.
 
 ## Exact proposed scope
@@ -110,3 +120,9 @@ A fresh Slither scan, hosted checks on the resulting commit, independent patch r
 Independent review identified that the first approval patch checked membership in the complete 55-file source set but did not require each finding to remain in its own reviewed file. The first patch’s validation snapshot is preserved as `slither44-admission-verification-20261010.json`; it is not evidence for this corrected patch. The correction adds a complete 53-entry `findingSourcePaths` map to schema v2, derived from the unchanged raw scanner report. Both validators require exact ID coverage and exact equality between each finding’s actual source path and its reviewed mapping. Tests attempt to relabel both a function finding and a contract finding to a different file already included in the hash-bound review, and require rejection. No finding approval, original nine entry, source hash, expiry or chain scope is broadened. Corrected validation is recorded separately in `slither44-admission-verification-20261010-v2.json`.
 
 The corrected patch’s actual Node admission/evidence result is **42 PASS, 0 FAIL, 1 existing SKIP**; Python is **7 PASS, 0 FAIL**. Both validators admit the unchanged raw 53 findings and reject in-memory function/contract report variants relabeled to the already-reviewed `contracts/src/AlphaForgeTestStock.sol`. Scoped lint, formatting and whitespace checks pass. Independent final patch review and new-head hosted checks remain separate requirements.
+
+### 2026-12-12 correction of the reserve interface rationale
+
+Finding `b41c45933afcac58b27e671597d422452d3e0b88c668158cc87be5175e13afb4` concerns AlphaForgeStockReserve. The older statement that both contracts structurally implement the price feed overstates compatibility. The strategy feed and IAlphaForgeReferenceFeed expose `price() → (uint256, uint64, bytes32)`. The reserve reads that tuple, validates freshness and digest, and exposes only `price() → uint256`. The selector alone cannot distinguish the two. Feed consumers must use a verified feed address and ABI. An unqualified venue or reserve address cannot stand in for a feed.
+
+Run `bash tools/multichain/contract-checks/check-local.sh` with the pinned macOS toolchain. It checks all three ABIs from a fresh compilation and exercises the same non-reentrancy guard during strategy trade and subscription settlement. The original four tests cover successful accounting and short-delivery rollback using local substitutes. Six supplementary checks cover grant expiry, incorrect liquidity share reports, pre-funding, short delivery during pool and claim funding, and nonzero router balances. They use a fixed-rate exchange substitute and controlled test reports. They do not certify an external counterparty or a live deployment. No Solidity source in the previously reviewed 55-file set has changed. This correction does not extend the expired acceptance.
