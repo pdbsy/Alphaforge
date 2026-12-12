@@ -1041,3 +1041,23 @@ td {
     display: block;
   }
 }
+.recovery {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.recovery > div {
+  flex: 1 1 450px;
+  min-width: 0;
+}
+.recovery strong {
+  font-size: 15px;
+}
+.recovery-legs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-weight: 600;
+  margin: 5px 0;
+}
