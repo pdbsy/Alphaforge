@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import json
 import hashlib
 import copy
 from pathlib import Path
@@ -150,3 +151,37 @@ class SlitherAdmissionTests(unittest.TestCase):
                     mutated_review['findingSourcePaths'] = source_map
                     with self.assertRaisesRegex(AdmissionError, 'SLITHER_FINDING_SOURCE_BINDING'):
                         evaluate(report, mutated_review, root, FIXTURE_TIME)
+
+    def test_second_window_is_bound_static_and_never_executable(self):
+        root = Path(__file__).resolve().parents[3]
+        review = json.loads((root / 'contracts/deployment/slither-admissions.json').read_text())
+        entries = []
+        for item in review['findings']:
+            f = {key: item[key] for key in ('id', 'check', 'impact', 'confidence')}
+            target = item['function'].split('.')
+            f['elements'] = [{'type': item.get('elementType', 'function'), 'name': target[-1],
+                              'type_specific_fields': {'parent': {'name': target[0]}},
+                              'source_mapping': {'filename_relative': review['findingSourcePaths'][item['id']][10:]}}]
+            entries.append(f)
+        report = {'success': True, 'error': None, 'results': {'detectors': entries}}
+        execution = {'chainId': 46630, 'environment': 'ONCHAIN_TESTNET'}
+        self.assertEqual(evaluate(report, review, root, FIXTURE_TIME, execution)['admitted'], 53)
+        for stamp in ['2026-11-01T00:00:00Z', '2026-12-12T06:03:42.999999Z', '2027-01-11T00:00:00Z']:
+            with self.assertRaises(AdmissionError):
+                evaluate(report, review, root, datetime.fromisoformat(stamp))
+        for stamp in ['2026-12-12T06:03:43Z', '2027-01-10T23:59:59.999999Z']:
+            clock = datetime.fromisoformat(stamp)
+            approved = evaluate(report, review, root, clock)
+            self.assertEqual(approved['admitted'], 53)
+            self.assertFalse(approved['deploymentAuthorized'])
+            with self.assertRaises(AdmissionError):
+                evaluate(report, review, root, clock, execution)
+        for patch in [{'validFrom': review['expiresAt']}, {'expiresAt': '2028-01-01T00:00:00Z'}, {'purpose': 'EXECUTION'}]:
+            changed = {**review, 'staticRenewal': {**review['staticRenewal'], **patch}}
+            with self.assertRaises(AdmissionError):
+                evaluate(report, changed, root, clock)
+        for changed in [[], entries[1:], entries + entries[:1], [{**entries[0], 'impact': 'High'}] + entries[1:]]:
+            with self.assertRaises(AdmissionError):
+                evaluate({**report, 'results': {'detectors': changed}}, review, root, clock)
+        with self.assertRaises(AdmissionError):
+            evaluate({**report, 'results': {'detectors': entries[1:]}}, {**review, 'findings': review['findings'][1:]}, root, clock)

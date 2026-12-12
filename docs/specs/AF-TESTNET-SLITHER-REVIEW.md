@@ -1,5 +1,15 @@
 # AlphaForge Testnet Slither Finding Review
 
+## Local multichain candidate review, 12 December 2026
+
+The user accepted the same residual risks for static review of the local simulation candidate only. This additional window starts at 2026-12-12T06:03:43Z inclusive and ends at 2027-01-11T00:00:00Z exclusive. The gap from 2026-11-01T00:00:00Z remains unapproved. Every execution context retains the original expiry, including Robinhood Chain Testnet 46630. No signing, broadcast, deployment, mainnet or real funds are authorized.
+
+The original 53 entries, their element and source bindings, and all 55 source and test digests remain unchanged. The full historical JSON file at 229d3f5f2f0908631a7cd2dd8466307728da0e32 hashes to `30ed04dedca1c58220fa85a2c70d121886463a049a2de5d1217bfd8a363cd79b`. Both evaluators bind the original object excluding only `staticRenewal`, serialized as compact UTF-8 with the original key order, to `786fd2f73c0315458e48df44d3b64c27c8ee83497ee41a685f6fc7c306e83fb7`. Neither evaluator grants a new execution window.
+
+Review covered 22 medium, 23 low and eight informational findings. The 19 medium exact-settlement checks and three call-order findings retain their residual dependencies on asset behavior, guard coverage, pricing, and externally observable intermediate state. The settlement tests include short delivery, approval rollback, reference interfaces and callback guards. The reserve's price getter returns one uint256, while the two feed getters return a tuple. This corrects the historical interface description without changing the accepted objects. Simulation evidence cannot certify external contracts.
+
+## Historical testnet review
+
 State: **USER_APPROVED_TESTNET_ONLY**. The user directly confirmed this exact nine-finding scope on 2026-10-02, through 2026-11-01. This is Macbeth01 self-review with actual local behavioral tests; it is not independent security approval. No detector is suppressed. This document records a concrete proposal for the isolated Testnet-only contracts, through 2026-11-01. Mainnet remains excluded.
 
 ## Exact proposed scope
