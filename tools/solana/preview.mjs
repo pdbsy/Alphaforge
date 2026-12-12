@@ -66,7 +66,9 @@ export function previewServer(portfolio, product) {
     const name = path === '/' ? home : path;
     const workshopFile =
       product &&
-      /^\/(?:multichain\.html|automata\.html|reference-paper\.html|user-ui\.(?:js|css))$/.test(name);
+      /^\/(?:multichain\.html|automata\.html|reference-paper\.html|research\.html|(?:user|research)-ui\.(?:js|css))$/.test(
+        name,
+      );
     if (
       !workshopFile &&
       name !== home &&
@@ -88,7 +90,7 @@ export function previewServer(portfolio, product) {
           'X-Content-Type-Options': 'nosniff',
           'Cache-Control': 'no-store',
           'Referrer-Policy': 'no-referrer',
-          'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'${product && name === '/index.html' ? ' data:' : ''}; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
+          'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'${product && (name === '/index.html' || name === '/research.html') ? ' data:' : ''}; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
         })
         .end(req.method === 'HEAD' ? undefined : data);
     } catch {

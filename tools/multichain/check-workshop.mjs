@@ -75,6 +75,26 @@ export async function checkWorkshop(page, origin, submit) {
   console.log(
     'Chrome: home, market, mint, shared Vault, stock P&L, AMZN swaps, positions, community and mobile order entry PASS',
   );
+  const before = await (await fetch(origin + '/api/desk')).json();
+  await click('open-research');
+  await page.waitForURL('**/research.html#/market');
+  await page.locator('[data-save="trend"]').first().waitFor();
+  await page.goto(origin + '/research.html#/trade/trend');
+  await page.locator('[data-v3-chart="price"]').waitFor();
+  await page.locator('[data-save="trend"]').first().click();
+  await page.reload();
+  await page.locator('[data-v3-chart="price"]').waitFor();
+  assert.ok(await page.evaluate(() => globalThis.window.AF.store.read().favorites.includes('trend')));
+  await page.locator('.topline a[href="/#/market"]').click();
+  await field('desk-market').waitFor();
+  assert.ok(await page.evaluate(() => !globalThis.window.AF.store.read().favorites.includes('trend')));
+  assert.deepEqual(await (await fetch(origin + '/api/desk')).json(), before);
+  await page.goto(origin + '/#/trade/pairs');
+  await page.locator('[data-v3-chart="price"][data-strategy=pairs]').waitFor();
+  assert.equal(page.url(), origin + '/research.html#/trade/pairs');
+  await page.locator('.topline a[href="/"]').click();
+  await field('open-funds').waitFor();
+  console.log('Chrome: original research catalogue, deep links, bookmarks and isolated balances PASS');
   const statuses = await page.evaluate(async () => {
     const session = await fetch('/api/demo/session', {
       method: 'POST',

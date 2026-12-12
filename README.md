@@ -18,7 +18,7 @@ Claim AF-USDC → Mint TSLA / Buy PASS → Hold → Use Vault → Sell PASS → 
 
 ## AlphaForge multichain · complete local workshop
 
-Run `npm run demo:multichain` in a [prepared checkout](docs/multichain/DESIGN.md) and open [AlphaForge at 127.0.0.1:4185](http://127.0.0.1:4185/). Explore the original strategy catalogue, rankings, forum, bookmarks and notes. The [trading desk](http://127.0.0.1:4185/#/trade/tsla) shares its cash, PASS and positions with the [wallets and Vaults](http://127.0.0.1:4185/multichain.html). Automata, the reference paper portfolio and the standalone Solana demo retain their own simulation balances.
+Run `npm run demo:multichain` in a [prepared checkout](docs/multichain/DESIGN.md) and open [AlphaForge at 127.0.0.1:4185](http://127.0.0.1:4185/). Explore the [six original research strategies](http://127.0.0.1:4185/research.html#/market), rankings, forum, bookmarks and notes. The [trading desk](http://127.0.0.1:4185/#/trade/tsla) shares its cash, PASS and positions with the [wallets and Vaults](http://127.0.0.1:4185/multichain.html). Automata, the reference paper portfolio and the standalone Solana demo retain their own simulation balances.
 
 Select wallets across BNB Smart Chain, X Layer, Solana, Ethereum, HyperEVM and Robinhood Chain. A single 120 AF-USDC deposit can lock 100 from wallet A and 20 from B. Pending orders reserve cash and strategy PASS in a shared local ledger.
 

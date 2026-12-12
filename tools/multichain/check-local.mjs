@@ -51,7 +51,12 @@ try {
     await click('submit');
     const result = await response;
     assert.equal(result.status(), 200);
-    return result.json();
+    const receipt = await result.json();
+    // Wait for the browser to confirm the receipt and update the ledger
+    // before navigating away. A network response can precede journal cleanup.
+    await page.getByTestId('order-' + receipt.id).waitFor({ state: 'attached' });
+    await page.locator('[data-testid="amount"]:enabled').waitFor();
+    return receipt;
   };
   assert.equal(await page.getByTestId('capacity').innerText(), '150');
   await click('bind-wallet');

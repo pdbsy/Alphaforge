@@ -67,7 +67,8 @@ declare global {
 const AF = window.AF;
 // Only the isolated local server marks this document. Never initialize a wallet
 // provider, live market client or testnet signing flow inside that workspace.
-const workshop = !!document.querySelector('meta[name="alphaforge-workshop"][content="local"]');
+const research = !!document.querySelector('meta[name="alphaforge-research"][content="local"]');
+const workshop = !research && !!document.querySelector('meta[name="alphaforge-workshop"][content="local"]');
 installLiveRendering(AF);
 if (AF.originalMarketLayout && !workshop) installPassPriceChart(AF);
 // Server configuration selects the canonical chain market. The imported workshop keeps its layout and router.
@@ -84,9 +85,10 @@ installCandleInspection(
     : {},
 );
 installProductNavigation();
-let onchainRuntime = workshop ? undefined : AF.m3OnchainRuntime;
+const localOnly = workshop || research;
+let onchainRuntime = localOnly ? undefined : AF.m3OnchainRuntime;
 if (
-  !workshop &&
+  !localOnly &&
   !onchainRuntime &&
   import.meta.env.DEV &&
   new URLSearchParams(location.search).get('m3Fixture') === '1'
@@ -96,7 +98,7 @@ if (
   onchainRuntime = fixture.runtime;
   fixtureModule.installM3InjectedRuntimeControls(fixture);
 }
-if (!workshop)
+if (!localOnly)
   onchainRuntime ??=
     AF.m3Deployments !== undefined
       ? createM3BrowserRuntimeSet({
@@ -281,6 +283,13 @@ AF.pages.trade = productPages.trade;
 if (workshop) {
   const { installWorkshop } = await import('./multichain/workshop.tsx');
   installWorkshop(AF);
+} else if (research) {
+  const top = document.querySelector('.topline');
+  if (top)
+    top.innerHTML =
+      '<a class="text-link" href="/">← AlphaForge</a><span>策略研究 · 独立模拟账本</span><a class="text-link" href="/#/market">多链市场 ↗</a>';
+  if (footerNote) footerNote.textContent = '策略研究 · 合成行情 · 无真实资金';
+  AF.app.render({ preserve: true });
 } else if (AF.originalMarketLayout) {
   installNativeMint(AF, document);
   installStockHistory(AF);
@@ -709,7 +718,7 @@ window.addEventListener('hashchange', () => {
 });
 client.subscribe(() => render());
 onchainRuntime?.subscribe(() => render());
-if (!workshop && window.ethereum) {
+if (!localOnly && window.ethereum) {
   // Wallet events invalidate the displayed owner immediately through the runtime.
   // Refresh is read-only and never requests a signature or another account grant.
   for (const event of ['accountsChanged', 'chainChanged', 'disconnect'] as const)
@@ -730,7 +739,7 @@ setInterval(() => {
     render();
   }
 }, 1000);
-if (!workshop)
+if (!localOnly)
   void installLaunchMarket(AF, window.ethereum, undefined, original.account).catch((error) => {
     localError = error instanceof Error ? error.message : 'MARKET_INITIALIZATION_FAILED';
     render();

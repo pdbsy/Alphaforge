@@ -102,3 +102,24 @@
 .af-workshop .af-tape svg {
   cursor: crosshair;
 }
+
+.af-workshop .research-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #827865;
+  padding: 24px 0;
+}
+.af-workshop .research-link p {
+  margin: 5px 0 0;
+  color: #665d50;
+  font-size: 14px;
+}
+@media (max-width: 420px) {
+  .af-workshop .workbench-links {
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+}

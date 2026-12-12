@@ -16,7 +16,7 @@ export function installWorkshop(host: Window['AF']) {
     line.innerHTML = `<span>ALPHAFORGE <span class="long-label">/ 六链本地模拟</span></span>
     <nav aria-label="应用" class="workbench-links">
       <a data-testid="open-funds" href="/multichain.html">多链钱包 &amp; Vault</a>
-      <a href="/automata.html">量化策略</a><a href="/reference-paper.html">模拟盘</a>
+      <a data-testid="open-research" href="/research.html#/market">策略研究</a><a href="/automata.html">量化策略</a><a href="/reference-paper.html">模拟盘</a>
       <a href="/solana.html">Solana</a>
     </nav>`;
   const footer = document.querySelector('.footer-bottom > span');
@@ -24,9 +24,21 @@ export function installWorkshop(host: Window['AF']) {
   const market = host.pages.market,
     trade = host.pages.trade,
     account = host.pages.account;
-  host.pages.market = () => `<div class="wrap workshop-market">${slot('market')}</div>` + market();
+  host.pages.market = () =>
+    `<div class="wrap workshop-market">${slot('market')}
+      <aside class="research-link"><div><b>六种策略研究</b><p>趋势 · 多因子 · 均值回归 · 轮动 · 突破 · 配对交易</p></div>
+      <a href="/research.html#/market" class="text-link">查看策略和模拟行情 ↗</a></aside>
+    </div>` + market();
+  let redirected = false;
   host.pages.trade = (id) => {
     const strategy = id.toUpperCase();
+    if (['trend', 'factor', 'mean', 'rotate', 'breakout', 'pairs'].includes(id)) {
+      if (!redirected) {
+        redirected = true;
+        location.replace('/research.html#/trade/' + id);
+      }
+      return '<div class="wrap">正在打开策略研究…</div>';
+    }
     if (strategy !== 'TSLA' && strategy !== 'AMZN') return trade(id);
     const template = document.createElement('template');
     template.innerHTML = trade(id);
