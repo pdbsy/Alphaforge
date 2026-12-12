@@ -26,10 +26,14 @@ function request(db: VaultStore, action: DeskRequest['action'], amount = '0'): D
 function funding(amount: string, side: RequestPlan['side'] = 'deposit'): RequestPlan {
   return { id: randomUUID(), keys: [key], strategy: 'TSLA', side, amount };
 }
-function database(t: TestContext) {
+function database(t: TestContext, connections: VaultStore[] = []) {
   const dir = mkdtempSync(join(tmpdir(), 'af-workshop-'));
   const path = join(dir, 'ledger.sqlite');
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  // Close shared handles before removing the SQLite files, including on Windows.
+  t.after(() => {
+    for (const connection of connections) connection.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
   return path;
 }
 test('one wallet funds the original trading flow and aggregate Vault without duplicating money across restarts', async (t) => {
@@ -68,13 +72,12 @@ test('one wallet funds the original trading flow and aggregate Vault without dup
   }
 });
 test('reservation and revision are checked again after asynchronous simulation in another connection', async (t) => {
-  const path = database(t);
+  const connections: VaultStore[] = [];
+  const path = database(t, connections);
   const a = new VaultStore(path);
+  connections.push(a);
   const b = new VaultStore(path);
-  t.after(() => {
-    a.close();
-    b.close();
-  });
+  connections.push(b);
   const paused = Promise.withResolvers<Proof>();
   const claim = request(a, 'claim');
   const verifying = a.trade(claim, () => paused.promise);
