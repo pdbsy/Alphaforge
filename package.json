@@ -33,7 +33,7 @@
     "build": "npm run planning:check && npm run build:web",
     "build:web": "npm run import:ui && vite build apps/web --config apps/web/vite.config.ts",
     "test:multichain": "node --test test/multichain.test.ts test/multichain-allocation.test.ts test/multichain-api.test.ts test/multichain-store.test.ts test/multichain-venues.test.ts",
-    "test:multichain:local": "npm run test:multichain && node --test test/multichain-evm.qualified.test.ts test/multichain-solana.test.ts && npm run build:web && node tools/multichain/check-local.mjs",
+    "test:multichain:local": "npm run test:multichain && node --test test/multichain-evm.qualified.test.ts test/multichain-solana.test.ts && bash tools/multichain/contract-checks/check-local.sh && npm run build:web && node tools/multichain/check-local.mjs",
     "demo:multichain": "npm run build:web && node tools/multichain/preview.mjs",
     "test:solana": "node --test test/solana-market.test.ts test/solana-stock-accounting.test.ts",
     "test:solana:local": "npm run test:solana && .checks/solana-svm/bin/python -I tools/solana/verify_svm.py && npm run build:web && node tools/solana/check-browser.mjs",
