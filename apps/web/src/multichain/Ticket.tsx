@@ -1,10 +1,6 @@
 import { useState } from 'react';
-import type {
-  RequestPlan,
-  Side,
-  Strategy,
-  WalletView,
-} from '../../../../packages/multichain/src/portfolio.ts';
+import type { Side, Strategy, WalletView } from '../../../../packages/multichain/src/portfolio.ts';
+import type { Draft } from './recovery.ts';
 import { action, amountOf, capacity, preview } from './model.ts';
 import { chainName, Icon } from './marks.tsx';
 
@@ -13,8 +9,9 @@ interface TicketProps {
   selected: string[];
   strategy: Strategy;
   changeStrategy: (next: Strategy) => void;
-  send: (order: RequestPlan) => Promise<boolean>;
+  send: (order: Draft) => Promise<boolean>;
   busy: boolean;
+  locked: boolean;
   notice: string;
   clearNotice: () => void;
 }
@@ -52,12 +49,13 @@ export function Ticket({
   strategy,
   changeStrategy,
   busy,
+  locked,
   send,
   notice,
   clearNotice,
 }: TicketProps) {
   const [side, setSide] = useState<Side>('deposit');
-  const [amount, setAmount] = useState('120');
+  const [amount, setAmount] = useState(locked ? '' : '120');
   const draft = { side, strategy, amount, keys: selected };
   const { limit, expected, remaining, error } = preview(rows, { ...draft, id: 'preview' });
   const deposit = side === 'deposit';
@@ -68,7 +66,7 @@ export function Ticket({
   }
   async function submit() {
     if (busy || !expected) return;
-    if (await send({ ...draft, id: crypto.randomUUID(), expected })) setAmount('');
+    if (await send({ ...draft, expected })) setAmount('');
   }
 
   return (
@@ -190,7 +188,13 @@ export function Ticket({
         signature={JSON.stringify([expected, remaining])}
         disabled={!expected || busy}
         submit={submit}
-        label={busy ? '等待账本更新…' : '确认' + verb + (expected ? ' ' + amount + ' AF-USDC' : '')}
+        label={
+          locked
+            ? '新订单已暂停'
+            : busy
+              ? '等待账本更新…'
+              : '确认' + verb + (expected ? ' ' + amount + ' AF-USDC' : '')
+        }
       />
       {notice && (
         <p className="feedback" data-testid="notice" role="status">

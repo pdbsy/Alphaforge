@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Strategy, WalletView } from '../../../../packages/multichain/src/portfolio.ts';
+import { wallets, type Strategy, type WalletView } from '../../../../packages/multichain/src/portfolio.ts';
 import { usePortfolio } from './client.ts';
-import { amountOf, loadSelection, storageKey, summary, type Selection } from './model.ts';
-import { Brand, Icon } from './marks.tsx';
+import type { Recovery } from './recovery.ts';
+import { action, amountOf, loadSelection, storageKey, summary, type Selection } from './model.ts';
+import { Brand, chainName, Icon } from './marks.tsx';
 import { Wallets } from './Wallets.tsx';
 import { Orders } from './Orders.tsx';
 import { Ticket } from './Ticket.tsx';
@@ -49,8 +50,54 @@ function Balances({ rows }: { rows: WalletView[] }) {
   );
 }
 
+function RecoveryNotice({
+  recovery,
+  disabled,
+  recover,
+}: {
+  recovery: Recovery;
+  disabled: boolean;
+  recover: () => void;
+}) {
+  if (!recovery) return null;
+  if (recovery === 'blocked') {
+    return (
+      <p className="feedback" role="alert" data-testid="storage-error">
+        无法安全读写标签页的原单记录，已暂停新订单。请检查浏览器存储权限和空间，恢复后刷新并核对订单记录。
+      </p>
+    );
+  }
+  const { strategy, side, amount, id, expected } = recovery;
+  return (
+    <aside className="feedback recovery" data-testid="recovery" aria-label="原单核对">
+      <div>
+        <strong role="alert">回执待确认，已暂停新订单</strong>
+        <div>
+          {strategy} · {action[side]} {amount} AF-USDC
+        </div>
+        <code data-testid="recovery-id">{id}</code>
+        <div className="recovery-legs">
+          {expected.map(({ key, raw }) => {
+            const wallet = wallets.find((w) => w.key === key)!;
+            return (
+              <span key={key}>
+                {chainName[wallet.network]} {wallet.name} · {amountOf(raw)}
+              </span>
+            );
+          })}
+        </div>
+        核对时会按原订单号和原参数重发。未送达的订单会执行，已受理的订单仅续办待执行明细。请保留此标签页。
+      </div>
+      <button className="outline" data-testid="recover-order" disabled={disabled} onClick={recover}>
+        <Icon name="refresh" />
+        核对原单
+      </button>
+    </aside>
+  );
+}
+
 function App() {
-  const { view, busy, failed, refresh, send, notice, setNotice } = usePortfolio();
+  const { view, busy, failed, refresh, send, notice, setNotice, recovery } = usePortfolio();
   const [selection, setSelection] = useState(loadSelection);
   const [strategy, setStrategy] = useState<Strategy>('TSLA');
   const [unsaved, setUnsaved] = useState(false);
@@ -103,6 +150,11 @@ function App() {
             浏览器无法保存钱包选择，本次更改仅在当前页面生效。
           </p>
         )}
+        <RecoveryNotice
+          recovery={recovery}
+          disabled={busy || failed || !view}
+          recover={() => send('recover')}
+        />
         {view ? (
           <>
             <Balances rows={view.wallets.filter((row) => selection.selected.includes(row.key))} />
@@ -122,7 +174,8 @@ function App() {
                   setStrategy(value);
                   setNotice('');
                 }}
-                busy={busy || failed}
+                busy={busy || failed || !!recovery}
+                locked={!!recovery}
                 send={send}
                 notice={notice}
                 clearNotice={() => setNotice('')}

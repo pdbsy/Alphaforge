@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  wallets,
-  type Plan,
-  type RequestPlan,
-  type View,
-} from '../../../../packages/multichain/src/portfolio.ts';
+import { wallets, type Plan, type View } from '../../../../packages/multichain/src/portfolio.ts';
+
+import { forgetConfirmed, matches, prepare, readRecovery, rejected, type Draft } from './recovery.ts';
 
 interface Level {
   px: string;
@@ -85,6 +82,7 @@ export function useResource<T>(path: string, interval: number, valid: (data: T) 
       if (!request.signal.aborted) {
         setValue(next);
         setFailed(false);
+        return next as T;
       }
     } catch {
       if (!request.signal.aborted) setFailed(true);
@@ -108,40 +106,72 @@ export function useResource<T>(path: string, interval: number, valid: (data: T) 
   return { value, failed, refresh };
 }
 
-export type Command = RequestPlan | { id: string; operation: 'retry' | 'cancel' };
+export type Command = Draft | { id: string; operation: 'retry' | 'cancel' };
 
 export function usePortfolio() {
   const { value: view, failed, refresh } = useResource<View>('', 3500, validView);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const [recovery, setRecovery] = useState(readRecovery);
   const active = useRef(false);
 
-  async function send(command: Command) {
+  async function send(command: Command | 'recover') {
     if (active.current || !view || failed) return false;
+    const update = command !== 'recover' && 'operation' in command;
+    let request;
+    try {
+      request = update ? command : prepare(command, recovery);
+    } catch {
+      setRecovery(readRecovery() ?? 'blocked');
+      setNotice('无法安全保存或读取原单，本次请求未发送。请检查标签页存储。');
+      return false;
+    }
     active.current = true;
     setBusy(true);
     setNotice('正在核对订单与预占明细…');
-    const update = 'operation' in command;
-    const path = update ? '/' + encodeURIComponent(command.id) + '/' + command.operation : '';
+    const path = 'operation' in request ? '/' + encodeURIComponent(request.id) + '/' + request.operation : '';
+    const journal =
+      'operation' in request
+        ? recovery && recovery !== 'blocked' && recovery.id === request.id
+          ? recovery
+          : null
+        : request;
+    let resolved = false;
+    let verifyFailed = false;
     try {
       const response = await fetch(base + '/orders' + path, {
         method: 'POST',
         redirect: 'error',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(update ? {} : command),
+        body: JSON.stringify(update ? {} : request),
         signal: AbortSignal.timeout(60000),
       });
       if (!response.ok) {
-        const { error } = await response.json();
-        if (!Object.hasOwn(errors, error)) throw new Error();
-        setNotice(errors[error]!);
-        return error === 'VERIFY_FAILED';
+        const payload = await response.json();
+        const code = payload?.error;
+        if (typeof code !== 'string' || Object.keys(payload).length !== 1) throw new Error();
+        if (!update && rejected(response.status, code)) {
+          resolved = true;
+          setNotice(errors[code] ?? '服务端已拒绝本次下单。');
+          return false;
+        }
+        verifyFailed = response.status === 503 && code === 'VERIFY_FAILED';
+        if (!verifyFailed && !update) throw new Error();
+        setNotice(Object.hasOwn(errors, code) ? errors[code]! : '请核对订单记录。');
+        return true;
       }
       const order: Plan = await response.json();
-      if (order.id !== command.id || !order.legs.length) throw new Error();
+      if (
+        response.status !== 200 ||
+        order.id !== request.id ||
+        !order.legs.length ||
+        (journal && !matches(journal, order))
+      )
+        throw new Error();
       const pending = order.legs.filter((leg) => leg.status === 'pending').length;
       const settled = order.legs.filter((leg) => leg.status === 'settled').length;
       const cancelled = order.legs.length - pending - settled;
+      resolved = true;
       setNotice(
         `${order.strategy} 订单 #${order.id.slice(0, 8)} · ${settled} 笔已结算` +
           (pending ? `，${pending} 笔待执行` : '') +
@@ -149,13 +179,19 @@ export function usePortfolio() {
       );
       return true;
     } catch {
-      setNotice(`订单 ${command.id.slice(0, 8)} 的结果尚未确认，请先核对订单记录，避免重复提交。`);
+      setNotice(`订单 #${request.id.slice(0, 8)} 回执未确认，请核对原单，避免重复提交。`);
       return true;
     } finally {
-      await refresh();
+      const latest = await refresh();
+      if (journal) {
+        // A failed verifier may leave a partially settled order. Require its actual
+        // entry in the refreshed ledger before handing off to per-order controls.
+        if (verifyFailed && latest?.orders.some((order) => matches(journal, order))) resolved = true;
+        setRecovery(resolved ? forgetConfirmed(journal) : journal);
+      }
       active.current = false;
       setBusy(false);
     }
   }
-  return { view, busy, failed, refresh, send, notice, setNotice };
+  return { view, busy, failed, refresh, send, notice, setNotice, recovery };
 }
