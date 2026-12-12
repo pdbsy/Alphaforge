@@ -99,6 +99,14 @@ Macbeth01 总控集成及 HTTP 服务。02 负责数据库。03 负责 EVM。04 
 
 验收需实际覆盖六个网络的存取、100 + 20 拆单、六进程竞争 100 PASS、两种策略抢同一现金、重复请求、局部失败续跑、取消与迟到结果竞态、重启恢复、浏览器多窗口一致性和原 Solana 回归。仅在完整冻结后由 05 独立判定。
 
+## 故障恢复与风险边界
+
+- **回执丢失**。当前标签页在发送前把已核对的订单号、策略、金额和逐笔拆分存到 sessionStorage。若未确认，页面暂停新单。刷新后点击“核对原单”以相同参数恢复。若先前请求未抵达，这一步会提交原单。若已部分结算，仅继续未完成的明细。不要清理存储或关闭标签页。关闭后必须先查服务端订单，重新填写会产生不同的订单号。
+- **执行负载**。每个本机服务同时处理至多四个不同订单，过载在预占前返回 HTTP 429，仍允许撤销。接口拒绝跨源读取和写入。并发上限只保护本机资源。资金防重依赖共用数据库内的事务和订单号。
+- **启动核对**。在写事务内检查 SQLite 完整性、外键、指令与明细、两策略锁仓、在途金额、回执和版本。若金额差一个最小单位或原文件变成空文件，服务拒绝打开。在停机状态保留原库及其日志，另取可信备份核对。删除数据库会创建新的模拟资产，不能作为恢复手段。
+- **安全范围**。所有同源客户端共享一个本地模拟工作区，能操作相同的预设钱包。宿主机、数据库文件、当前浏览器及测试工具属于信任边界。无法防御具有全部文件写权限的人同时重写订单和余额，也无法禁止外部钱包直接花掉同一笔链上资金。接入真实用户前需要身份隔离、钱包所有权挑战、限额与撤销、链上条件扣款、独立对账记录、密钥隔离和外部安全审查。当前版本没有开放这些权限。
+- **回归**。运行 `npm run test:multichain:local` 包含真实 Forge、LiteSVM、Chrome、外部调用期间守卫、交付不足回滚，以及三份价格接口 ABI 核对。Chrome 会在服务完成扣款后主动丢弃回执，核验刷新和手动恢复只产生一笔扣款。原 Solana 浏览器和模拟回归使用 `npm run test:solana:local`。在同一个检出顺序运行两套测试，避免并发替换网页构建目录。
+
 ## 接口资料
 
 [BNB](https://docs.bnbchain.org/bnb-smart-chain/developers/wallet-configuration/) · [X Layer](https://web3.okx.com/onchainos/dev-docs/xlayer/developer/build-on-xlayer/network-information) · [Solana](https://solana.com/developers/docs/references/clusters) · [Ethereum](https://ethereum.org/developers/docs/networks/) · [HyperEVM](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm) · [Robinhood Chain](https://docs.robinhood.com/chain/connecting/) · [HyperCore](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint) · [Robinhood Trading MCP](https://robinhood.com/us/en/support/articles/trading-with-your-agent/)
