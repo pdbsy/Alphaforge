@@ -617,9 +617,17 @@ test('historical approval retains its original end and the subsequent gap', () =
     ['2026-10-19T23:59:59.999Z', 'PASS'],
     ['2026-10-20T00:00:00Z', 'BLOCKED'],
     ['2026-12-01T23:59:59.999Z', 'BLOCKED'],
+    ['2026-12-12T05:22:46.999Z', 'BLOCKED'],
+    ['2026-12-12T05:22:47Z', 'PASS'],
+    ['2027-01-10T23:59:59.999Z', 'PASS'],
+    ['2027-01-11T00:00:00Z', 'BLOCKED'],
   ]) {
     const result = adjudicateGitleaksHistory(value, proof, new Date(date));
     assert.equal(result.state, expected, date);
+    if (expected === 'PASS' && date >= '2026-12-12') {
+      assert.equal(result.dispositions[0].validFrom, '2026-12-12T05:22:47Z');
+      assert.equal(result.dispositions[0].expiresAt, '2027-01-11T00:00:00Z');
+    }
     assert.equal(result.raw.state, 'FAIL');
     assert.equal(result.dispositions.length, expected === 'PASS' ? 1 : 0);
   }

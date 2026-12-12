@@ -1,3 +1,4 @@
+import { approvalWindow, allowedHistoricalDeployment } from './gitleaks-windows.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
@@ -278,14 +279,9 @@ export function adjudicateGitleaksPublicDeployment(
   }
   const hasCandidate = scanValue.report.some((row) => candidate(row, scope, file));
   if (!hasCandidate) return result;
-  const instant = observedAt instanceof Date ? observedAt.getTime() : NaN;
+  const approval = approvalWindow(PUBLIC_DEPLOYMENT_OCCURRENCE, observedAt);
   try {
-    if (
-      !Number.isFinite(instant) ||
-      instant < Date.parse(PUBLIC_DEPLOYMENT_OCCURRENCE.validFrom) ||
-      instant >= Date.parse(PUBLIC_DEPLOYMENT_OCCURRENCE.expiresAt)
-    )
-      fail();
+    if (!approval) fail();
     qualifyBlob(proof);
     if (
       scope === 'current' &&
@@ -315,13 +311,17 @@ export function adjudicateGitleaksPublicDeployment(
     )
       continue;
     try {
-      if (scope === 'history') pathBinding(proof.commits[commit], commit);
+      if (scope === 'history') {
+        if (!allowedHistoricalDeployment(approval, commit)) continue;
+        pathBinding(proof.commits[commit], commit);
+      }
     } catch {
       continue;
     }
     rows.forEach((row) => accepted.add(row));
     dispositions.push({
       ...PUBLIC_DEPLOYMENT_OCCURRENCE,
+      ...approval,
       scope,
       commit: commit || null,
       file,

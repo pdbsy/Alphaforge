@@ -1,3 +1,4 @@
+import { approvalWindow } from './gitleaks-windows.mjs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { classifyGitleaks } from './results.mjs';
@@ -62,11 +63,9 @@ export function adjudicateGitleaksHistory(value, proof, observedAt = new Date())
     row.EndLine !== occurrence.line
   )
     return result;
-  const instant = observedAt instanceof Date ? observedAt.getTime() : NaN;
+  const approval = approvalWindow(occurrence, observedAt);
   if (
-    !Number.isFinite(instant) ||
-    instant < Date.parse(occurrence.validFrom) ||
-    instant >= Date.parse(occurrence.expiresAt) ||
+    !approval ||
     !proof ||
     proof.blobOid !== occurrence.blob ||
     Object.entries(objectDigests).some(
@@ -91,6 +90,7 @@ export function adjudicateGitleaksHistory(value, proof, observedAt = new Date())
         decision: 'USER_APPROVED_FALSE_POSITIVE',
         proof: 'VERIFIED',
         ...occurrence,
+        ...approval,
         objectSha256: objectDigests,
       },
     ],
