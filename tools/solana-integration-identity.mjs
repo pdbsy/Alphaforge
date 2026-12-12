@@ -179,6 +179,7 @@ function verifyIntegration(profile, { git, branch, head, base, prTitle = null, p
   for (const [agent, sha] of tips) requireProof(importedTips.has(sha), `missing manager merge for ${agent}`);
   // Checking the immediate parent of every single-parent source object also
   // proves there are no unregistered or unrelated commits inside a side branch.
+  const workshopBase = '99d0caa2776b76ac961745a8940315687b490ea5';
   for (const source of manifest.sources) {
     let previous;
     for (const sha of source.commits) {
@@ -187,7 +188,14 @@ function verifyIntegration(profile, { git, branch, head, base, prTitle = null, p
         record === sha &&
           !otherParents.length &&
           (previous
-            ? parent === previous
+            ? parent === previous ||
+              (profile === MULTICHAIN_INTEGRATION &&
+                parent === workshopBase &&
+                importedTips.has(previous) &&
+                managerChain.some((row) => row.startsWith(workshopBase + ' ')) &&
+                JSON.parse(read('show', `${workshopBase}:${profile.manifest}`))
+                  .sources.find((s) => s.agent === source.agent)
+                  ?.commits.at(-1) === previous)
             : parent === profile.previous ||
               (profile === SOLANA_INTEGRATION &&
                 owners.has(parent) &&

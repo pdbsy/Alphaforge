@@ -14,6 +14,8 @@ const unitTests = [
   'test/multichain-api.test.ts',
   'test/multichain-store.test.ts',
   'test/multichain-venues.test.ts',
+  'test/multichain-desk.test.ts',
+  'test/multichain-workshop.test.ts',
   'test/solana-market.test.ts',
   'test/release-mock-evidence.test.mjs',
   'test/testnet-public-config.test.ts',

@@ -49,6 +49,7 @@ function capacity(row: WalletView, { side, strategy }: RequestPlan): number {
     if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('INVALID_BALANCE');
   }
   // These balances already exclude reservations, including cash reserved by other strategies.
+  if (row.closed?.[strategy]) return 0;
   return side === 'deposit' ? Math.min(cash, pass[strategy]) : withdrawable[strategy];
 }
 

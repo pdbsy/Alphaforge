@@ -1,10 +1,12 @@
-import { lstatSync, mkdirSync } from 'node:fs';
+import { lstatSync, mkdirSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { VaultStore } from '../../apps/server/src/multichain/store.ts';
 import { portfolioHandler } from '../../apps/server/src/multichain/api.ts';
 import { previewServer } from '../solana/preview.mjs';
 import { verifyEvm } from './evm.ts';
+import { workshop } from './workshop.mjs';
+import { verifyBook } from './book.ts';
 import { verifySolana } from './solana.ts';
 
 export function multichainServer(database) {
@@ -20,8 +22,31 @@ export function multichainServer(database) {
     );
     return task;
   }
-  const server = previewServer(portfolioHandler(store, verify));
-  server.once('close', () => store.close());
+  let local;
+  const directory = database + '.workshop';
+  const app = (origin) => {
+    mkdirSync(directory, { recursive: true, mode: 0o700 });
+    if (!lstatSync(directory).isDirectory()) throw Error('UNSAFE_DATA_DIRECTORY');
+    for (const name of [
+      'workshop.sqlite',
+      'workshop.sqlite-wal',
+      'workshop.sqlite-shm',
+      'workshop.sqlite-journal',
+    ]) {
+      const stat = lstatSync(join(directory, name), { throwIfNoEntry: false });
+      if (stat && (!stat.isFile() || stat.nlink !== 1)) throw Error('UNSAFE_DATABASE');
+    }
+    local ??= workshop(origin, realpathSync(directory));
+    return local;
+  };
+  const server = previewServer(portfolioHandler(store, verify, verifyBook), app);
+  server.closeWorkshop = async () => {
+    if (local) await (await local).close();
+  };
+  server.once('close', () => {
+    store.close();
+    void server.closeWorkshop().catch(() => console.error('WORKSHOP_CLOSE_FAILED'));
+  });
   return server;
 }
 
@@ -34,7 +59,9 @@ if (import.meta.main) {
     const stat = lstatSync(database + suffix, { throwIfNoEntry: false });
     if (stat && (!stat.isFile() || stat.nlink !== 1)) throw Error('UNSAFE_DATABASE');
   }
-  multichainServer(database).listen(4185, '127.0.0.1', () => {
-    console.log('AlphaForge · http://127.0.0.1:4185/multichain.html');
+  const service = multichainServer(database);
+  for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => service.close());
+  service.listen(4185, '127.0.0.1', () => {
+    console.log('AlphaForge · http://127.0.0.1:4185/');
   });
 }

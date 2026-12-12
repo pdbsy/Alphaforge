@@ -99,7 +99,9 @@ function RecoveryNotice({
 function App() {
   const { view, busy, failed, refresh, send, notice, setNotice, recovery } = usePortfolio();
   const [selection, setSelection] = useState(loadSelection);
-  const [strategy, setStrategy] = useState<Strategy>('TSLA');
+  const [strategy, setStrategy] = useState<Strategy>(() =>
+    new URLSearchParams(location.search).get('strategy') === 'AMZN' ? 'AMZN' : 'TSLA',
+  );
   const [unsaved, setUnsaved] = useState(false);
   function changeSelection(next: Selection) {
     setSelection(next);
@@ -115,8 +117,15 @@ function App() {
     <>
       <header>
         <div className="wrap">
-          <Brand />
+          <a href="/#/home" aria-label="AlphaForge 首页">
+            <Brand />
+          </a>
           <nav aria-label="主菜单">
+            <a href="/#/market">策略市场</a>
+            <a href={'/#/trade/' + strategy.toLowerCase()} data-testid="go-trade">
+              交易
+            </a>
+            <a href="/#/account/trades">我的账户</a>
             <a href="#funds" aria-current="page">
               资金管理
             </a>
@@ -126,7 +135,7 @@ function App() {
             <a href="#orders">订单记录</a>
             <a href="#markets">平台数据</a>
             <a href="/solana.html" data-testid="solana">
-              Solana 旧版 <Icon name="arrow" />
+              Solana 独立模拟 <Icon name="arrow" />
             </a>
           </nav>
           <span className="local">本地模拟</span>

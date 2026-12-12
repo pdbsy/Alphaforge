@@ -240,6 +240,9 @@ function SolanaMarket() {
         <strong className="brand">
           AlphaForge<span> / </span>Solana
         </strong>
+        {document.querySelector('meta[name="alphaforge-workshop"]') && (
+          <a href="/#/home">返回首页 · 独立账本</a>
+        )}
         <span className="local">
           <i />
           Local simulation

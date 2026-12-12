@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { demoVenues } from '../../../../packages/multichain/src/venues.ts';
-import type { Plan, RequestPlan, Verify } from '../../../../packages/multichain/src/types.ts';
+import type { Plan, RequestPlan, Verify, VerifyTrade } from '../../../../packages/multichain/src/types.ts';
 import type { VaultStore } from './store.ts';
 
 // Bound distinct outstanding orders per service. This limit is independent
@@ -56,7 +56,8 @@ function validate(q: RequestPlan) {
 }
 
 // The database owns correctness across processes. Coalescing only saves redundant local VM runs.
-export function portfolioHandler(store: VaultStore, verify: Verify) {
+export function portfolioHandler(store: VaultStore, verify: Verify, verifyTrade?: VerifyTrade) {
+  let trading = 0;
   const inFlight = new Map<string, Promise<Plan>>();
   function execute(id: string) {
     let run = inFlight.get(id);
@@ -76,6 +77,38 @@ export function portfolioHandler(store: VaultStore, verify: Verify) {
         return respond(res, 200, url === '/api/portfolio' ? store.view() : await demoVenues());
       } catch {
         return error(503, 'UNAVAILABLE');
+      }
+    }
+    if (verifyTrade && (url === '/api/desk' || url === '/api/desk/quote' || url === '/api/desk/orders')) {
+      try {
+        if (req.headers['sec-fetch-site'] === 'cross-site') return error(403, 'ORIGIN');
+        if (url === '/api/desk')
+          return req.method === 'GET' ? respond(res, 200, store.desk()) : error(405, 'METHOD_NOT_ALLOWED');
+        if (req.method !== 'POST') return error(405, 'METHOD_NOT_ALLOWED');
+        if (!sameOrigin) return error(403, 'ORIGIN');
+        if (req.headers['content-type']?.split(';')[0] !== 'application/json')
+          return error(415, 'CONTENT_TYPE');
+        const body = await readJson(req);
+        if (url === '/api/desk/quote') return respond(res, 200, store.quote(body));
+        if (trading + inFlight.size >= maxActiveOrders) return error(429, 'ORDER_BUSY');
+        trading++;
+        try {
+          return respond(res, 200, await store.trade(body, verifyTrade));
+        } finally {
+          trading--;
+        }
+      } catch (e) {
+        const code = e instanceof Error && /^[A-Z0-9_-]{1,56}$/.test(e.message) ? e.message : 'BAD_REQUEST';
+        return error(
+          code === 'TOO_LARGE'
+            ? 413
+            : conflict.has(code)
+              ? 409
+              : ['STORE_FAILED', 'VERIFY_FAILED'].includes(code)
+                ? 503
+                : 400,
+          code,
+        );
       }
     }
     const [, , , , key, action] = url.split('/');
@@ -101,7 +134,7 @@ export function portfolioHandler(store: VaultStore, verify: Verify) {
       }
       // Do not reserve a new order that cannot be started. Duplicate requests
       // still pass through reserve() for the idempotency and quote checks.
-      if (!inFlight.has(id) && inFlight.size >= maxActiveOrders) return error(429, 'ORDER_BUSY');
+      if (!inFlight.has(id) && trading + inFlight.size >= maxActiveOrders) return error(429, 'ORDER_BUSY');
       if (!follow) store.reserve(input);
     } catch (e) {
       const code = e instanceof Error ? e.message : 'BAD_REQUEST';

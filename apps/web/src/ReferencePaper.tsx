@@ -222,7 +222,11 @@ export function ReferencePaper() {
         <span className="af-brand">
           AlphaForge <small>REFERENCE PAPER</small>
         </span>
-        <span>持续模拟盘</span>
+        {typeof document !== 'undefined' && document.querySelector('meta[name="alphaforge-workshop"]') ? (
+          <a href="/#/home">返回 AlphaForge ↗</a>
+        ) : (
+          <span>持续模拟盘</span>
+        )}
       </header>
       <main className="af-paper-main">
         <div className="af-heading">

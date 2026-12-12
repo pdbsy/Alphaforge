@@ -1,3 +1,4 @@
+import type { Market, Order } from '../../solana/src/market.ts';
 export type Strategy = 'TSLA' | 'AMZN';
 export type Amounts = Record<Strategy, number>;
 export type Side = 'deposit' | 'withdraw';
@@ -20,6 +21,7 @@ export interface Wallet {
 }
 // All amounts are exact, safe integers in millionths. cash and pass exclude pending deposits.
 export interface WalletView extends Wallet {
+  closed?: Record<Strategy, boolean>;
   cash: number;
   pass: Amounts;
   locked: Amounts;
@@ -54,7 +56,9 @@ export interface View {
   orders: Plan[];
 }
 // A local VM rebuilds one wallet and strategy using actual settled balances, before reservations.
+export type VerifyTrade = (network: NetworkKey, book: Market, order: Order) => Promise<Proof>;
 export interface Simulation extends Allocation {
+  book?: Market;
   side: Side;
   strategy: Strategy;
   wallet: Wallet;

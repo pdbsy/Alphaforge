@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { verifyInstallation } from '../coverage/toolchain.mjs';
+import { checkWorkshop } from './check-workshop.mjs';
 import { multichainServer } from './preview.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -43,7 +44,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', (error) => errors.push(error.message));
   page.setDefaultTimeout(20000);
-  await page.goto(origin + '/');
+  await page.goto(origin + '/multichain.html');
   const click = (id) => page.getByTestId(id).click();
   const submit = async () => {
     const response = page.waitForResponse((r) => r.url() === api + '/orders');
@@ -145,6 +146,8 @@ try {
     assert.deepEqual(w.pass, { TSLA: w.initialRaw, AMZN: w.initialRaw });
   }
   console.log('Six-network VM deposits and withdrawals, contention, replay, 18-wallet reconciliation PASS');
+  await checkWorkshop(page, origin, submit);
+  assert.deepEqual(errors, []);
 } finally {
   await browser?.close();
   if (server.listening) await new Promise((resolve) => server.close(resolve));

@@ -65,8 +65,11 @@ declare global {
   }
 }
 const AF = window.AF;
+// Only the isolated local server marks this document. Never initialize a wallet
+// provider, live market client or testnet signing flow inside that workspace.
+const workshop = !!document.querySelector('meta[name="alphaforge-workshop"][content="local"]');
 installLiveRendering(AF);
-if (AF.originalMarketLayout) installPassPriceChart(AF);
+if (AF.originalMarketLayout && !workshop) installPassPriceChart(AF);
 // Server configuration selects the canonical chain market. The imported workshop keeps its layout and router.
 installCandleInspection(
   AF,
@@ -81,23 +84,29 @@ installCandleInspection(
     : {},
 );
 installProductNavigation();
-let onchainRuntime = AF.m3OnchainRuntime;
-if (!onchainRuntime && import.meta.env.DEV && new URLSearchParams(location.search).get('m3Fixture') === '1') {
+let onchainRuntime = workshop ? undefined : AF.m3OnchainRuntime;
+if (
+  !workshop &&
+  !onchainRuntime &&
+  import.meta.env.DEV &&
+  new URLSearchParams(location.search).get('m3Fixture') === '1'
+) {
   const fixtureModule = await import('./m3-injected-runtime-fixture.ts');
   const fixture = fixtureModule.createM3InjectedRuntimeFixture();
   onchainRuntime = fixture.runtime;
   fixtureModule.installM3InjectedRuntimeControls(fixture);
 }
-onchainRuntime ??=
-  AF.m3Deployments !== undefined
-    ? createM3BrowserRuntimeSet({
-        ...(window.ethereum ? { provider: window.ethereum } : {}),
-        deployments: AF.m3Deployments,
-      })
-    : createM3BrowserRuntime({
-        ...(window.ethereum ? { provider: window.ethereum } : {}),
-        ...(AF.m3Deployment ? { deployment: AF.m3Deployment } : {}),
-      });
+if (!workshop)
+  onchainRuntime ??=
+    AF.m3Deployments !== undefined
+      ? createM3BrowserRuntimeSet({
+          ...(window.ethereum ? { provider: window.ethereum } : {}),
+          deployments: AF.m3Deployments,
+        })
+      : createM3BrowserRuntime({
+          ...(window.ethereum ? { provider: window.ethereum } : {}),
+          ...(AF.m3Deployment ? { deployment: AF.m3Deployment } : {}),
+        });
 const adapter = new ProductAdapter();
 const client = adapter.client;
 const esc = (value: unknown) =>
@@ -269,7 +278,10 @@ const productPages = AF.originalMarketLayout
     );
 AF.pages.account = productPages.account;
 AF.pages.trade = productPages.trade;
-if (AF.originalMarketLayout) {
+if (workshop) {
+  const { installWorkshop } = await import('./multichain/workshop.tsx');
+  installWorkshop(AF);
+} else if (AF.originalMarketLayout) {
   installNativeMint(AF, document);
   installStockHistory(AF);
   installStockInspection(AF);
@@ -697,7 +709,7 @@ window.addEventListener('hashchange', () => {
 });
 client.subscribe(() => render());
 onchainRuntime?.subscribe(() => render());
-if (window.ethereum) {
+if (!workshop && window.ethereum) {
   // Wallet events invalidate the displayed owner immediately through the runtime.
   // Refresh is read-only and never requests a signature or another account grant.
   for (const event of ['accountsChanged', 'chainChanged', 'disconnect'] as const)
@@ -705,10 +717,11 @@ if (window.ethereum) {
       void run(() => onchainRuntime!.refresh());
     });
 }
-void run(async () => {
-  await client.refresh();
-  await alignVault();
-});
+if (!workshop)
+  void run(async () => {
+    await client.refresh();
+    await alignVault();
+  });
 let previousDelay = adapter.retryAfterSeconds;
 setInterval(() => {
   const delay = adapter.retryAfterSeconds;
@@ -717,7 +730,8 @@ setInterval(() => {
     render();
   }
 }, 1000);
-void installLaunchMarket(AF, window.ethereum, undefined, original.account).catch((error) => {
-  localError = error instanceof Error ? error.message : 'MARKET_INITIALIZATION_FAILED';
-  render();
-});
+if (!workshop)
+  void installLaunchMarket(AF, window.ethereum, undefined, original.account).catch((error) => {
+    localError = error instanceof Error ? error.message : 'MARKET_INITIALIZATION_FAILED';
+    render();
+  });

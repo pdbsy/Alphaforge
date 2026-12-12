@@ -16,6 +16,7 @@ export function amountOf(raw: number) {
 }
 
 export function capacity(row: WalletView, side: Side, strategy: Strategy) {
+  if (row.closed?.[strategy]) return 0;
   return side === 'deposit' ? Math.min(row.cash, row.pass[strategy]) : row.withdrawable[strategy];
 }
 

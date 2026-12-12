@@ -7,14 +7,22 @@ import { fileURLToPath } from 'node:url';
 
 const dist = fileURLToPath(new URL('../../apps/web/dist/', import.meta.url));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' };
-export function previewServer(portfolio) {
+export function previewServer(portfolio, product) {
   let running = 0;
   const server = createServer(async (req, res) => {
     if (req.headers.host !== '127.0.0.1:' + server.address().port) {
       res.writeHead(403).end();
       return;
     }
-    if (portfolio && req.url?.startsWith('/api/portfolio')) return portfolio(req, res);
+    const localOrigin = 'http://' + req.headers.host;
+    if (
+      product &&
+      ((req.headers.origin && req.headers.origin !== localOrigin) ||
+        req.headers['sec-fetch-site'] === 'cross-site')
+    )
+      return void res.writeHead(403).end();
+    if (portfolio && (req.url?.startsWith('/api/portfolio') || req.url?.startsWith('/api/desk')))
+      return portfolio(req, res);
     if (req.url === '/api/solana/simulate') {
       if (req.method !== 'POST') return void res.writeHead(405, { Allow: 'POST' }).end();
       if (req.headers.origin !== 'http://' + req.headers.host) return void res.writeHead(403).end();
@@ -40,24 +48,47 @@ export function previewServer(portfolio) {
       }
       return;
     }
+    if (product && req.url?.startsWith('/api/')) {
+      try {
+        const app = await product(localOrigin);
+        app.server.emit('request', req, res);
+      } catch {
+        res.writeHead(503).end();
+      }
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
     }
-    const home = portfolio ? '/multichain.html' : '/solana.html';
-    const name = req.url === '/' ? home : req.url || '';
-    if (name !== home && !/^\/(?:solana\.html|assets\/[a-zA-Z0-9_-]+\.(?:js|css))$/.test(name)) {
+    const home = product ? '/index.html' : portfolio ? '/multichain.html' : '/solana.html';
+    const path = (req.url || '').split('?')[0];
+    const name = path === '/' ? home : path;
+    const workshopFile =
+      product &&
+      /^\/(?:multichain\.html|automata\.html|reference-paper\.html|user-ui\.(?:js|css))$/.test(name);
+    if (
+      !workshopFile &&
+      name !== home &&
+      !/^\/(?:solana\.html|assets\/[a-zA-Z0-9_-]+\.(?:js|css))$/.test(name)
+    ) {
       res.writeHead(404).end();
       return;
     }
     try {
-      const data = await readFile(join(dist, name));
+      let data = await readFile(join(dist, name));
+      if (product && name.endsWith('.html')) {
+        data = data
+          .toString('utf8')
+          .replace('<head>', '<head><meta name="alphaforge-workshop" content="local">');
+      }
       res
         .writeHead(200, {
           'Content-Type': types[extname(name)],
           'X-Content-Type-Options': 'nosniff',
-          'Content-Security-Policy':
-            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+          'Cache-Control': 'no-store',
+          'Referrer-Policy': 'no-referrer',
+          'Content-Security-Policy': `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'${product && name === '/index.html' ? ' data:' : ''}; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'`,
         })
         .end(req.method === 'HEAD' ? undefined : data);
     } catch {

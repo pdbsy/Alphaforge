@@ -1,10 +1,18 @@
+import { Books, applyLeg } from './books.ts';
+import { runDesk, describeBook } from '../../../../packages/multichain/src/desk.ts';
+import type {
+  DeskView,
+  DeskRequest,
+  DeskTrade,
+  DeskQuote,
+} from '../../../../packages/multichain/src/desk-types.ts';
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { isDeepStrictEqual } from 'node:util';
 import { parseUnits } from '../../../../packages/domain/src/money.ts';
 import { allocate, wallets } from '../../../../packages/multichain/src/portfolio.ts';
 import type {
-  Amounts,
+  VerifyTrade,
   Leg,
   Plan,
   Proof,
@@ -45,10 +53,6 @@ const schema = `
   PRAGMA user_version = 1;
 `;
 
-interface Account extends Amounts {
-  version: number;
-}
-
 function checkId(id: string) {
   if (typeof id !== 'string' || !/^[a-zA-Z0-9_.:-]{1,128}$/.test(id)) throw new VaultError('INVALID_ID');
 }
@@ -69,11 +73,13 @@ function intent({ id, keys, strategy, side, amount }: RequestPlan): RequestPlan 
 
 export class VaultStore {
   readonly #db: DatabaseSync;
+  readonly #books: Books;
 
   constructor(path: string) {
     const existing = path !== ':memory:' && existsSync(path);
     try {
       this.#db = new DatabaseSync(path, { timeout: 5000 });
+      this.#books = new Books(this.#db);
     } catch {
       throw new VaultError('STORE_FAILED');
     }
@@ -88,7 +94,7 @@ export class VaultStore {
           )
             throw new VaultError('UNKNOWN_DATABASE');
           this.#db.exec(schema);
-        } else if (version !== 1) throw new VaultError('UNKNOWN_DATABASE');
+        } else if (version !== 1 && version !== 2) throw new VaultError('UNKNOWN_DATABASE');
         // Never issue fresh balances on restart, or silently repoint a key at another wallet.
         const entries = this.#db.prepare('SELECT * FROM mc_wallets').all();
         if (registry.size !== sources.length || (version !== 0 && entries.length !== registry.size))
@@ -105,7 +111,14 @@ export class VaultStore {
               throw new VaultError('WALLET_MISMATCH');
           }
         }
-        if (version === 1) this.#reconcile();
+        if (version === 1) this.#reconcileV1();
+        if (version !== 2) this.#books.upgrade(this.#orders());
+        try {
+          this.#books.reconcile(this.#orders());
+          this.#wallets();
+        } catch {
+          throw new VaultError('CORRUPT_LEDGER');
+        }
       });
     } catch (error) {
       this.close();
@@ -131,7 +144,7 @@ export class VaultStore {
 
   // Run under the startup writer lock and leave both sides untouched on a mismatch.
   // This consistency check assumes a trusted local host and database schema.
-  #reconcile() {
+  #reconcileV1() {
     try {
       if (
         this.#db.prepare('PRAGMA integrity_check').get()?.integrity_check !== 'ok' ||
@@ -257,25 +270,12 @@ export class VaultStore {
   }
 
   #wallets(): WalletView[] {
-    const rows = new Map<string, WalletView>();
-    const balances = new Map(
-      this.#db
-        .prepare('SELECT key,TSLA,AMZN FROM mc_wallets')
-        .all()
-        .map((row) => [row.key, row as Amounts]),
+    const rows = new Map(
+      this.#books
+        .snapshot()
+        .flatMap((s) => s.wallets)
+        .map((w) => [w.key, w]),
     );
-    for (const wallet of sources) {
-      const { TSLA, AMZN } = balances.get(wallet.key)!;
-      const initial = wallet.initialRaw;
-      rows.set(wallet.key, {
-        ...wallet,
-        cash: initial - TSLA - AMZN,
-        reserved: 0,
-        pass: { TSLA: initial - TSLA, AMZN: initial - AMZN },
-        locked: { TSLA, AMZN },
-        withdrawable: { TSLA, AMZN },
-      });
-    }
     // The pending leg itself is the reservation. Settling or cancelling it releases it exactly once.
     const pending = this.#db.prepare(`
       SELECT key, raw, intent ->> 'side' AS side, intent ->> 'strategy' AS strategy
@@ -301,9 +301,78 @@ export class VaultStore {
     return this.#transaction('BEGIN', () => ({ wallets: this.#wallets(), orders: this.#orders() }));
   }
 
+  desk(): DeskView {
+    return this.#transaction('BEGIN', () => {
+      const current = this.#books.snapshot();
+      return {
+        wallets: this.#wallets(),
+        accounts: current.flatMap((s) => s.accounts),
+        networks: current.map((s) => s.network),
+        trades: this.#books.trades(),
+      };
+    });
+  }
+
+  #trade(request: DeskRequest) {
+    const wallet = registry.get(request.key);
+    if (!wallet) throw new VaultError('INVALID_WALLET');
+    checkId(request.id);
+    if (this.#db.prepare('SELECT 1 FROM mc_orders WHERE id=?').get(request.id))
+      throw new VaultError('IDEMPOTENCY');
+    const receipt = this.#books.trade(request.id);
+    if (receipt) {
+      if (!isDeepStrictEqual(request, receipt.request)) throw new VaultError('IDEMPOTENCY');
+      return { receipt };
+    }
+    const { book, revision } = this.#books.read(wallet.network);
+    if (revision !== request.revision) throw new VaultError('STALE_STATE');
+    // Never consume an in-flight deposit or release a pending withdrawal. The
+    // writer rechecks this even when a VM result arrives after a new reservation.
+    if (this.#db.prepare("SELECT 1 FROM mc_legs WHERE key=? AND status='pending'").get(wallet.key))
+      throw new VaultError('ORDER_BUSY');
+    try {
+      return { wallet, book, ...runDesk(book, request) };
+    } catch (err) {
+      throw new VaultError(
+        err instanceof Error && /^[A-Z0-9_-]{1,56}$/.test(err.message) ? err.message : 'INVALID_REQUEST',
+      );
+    }
+  }
+
+  quote(request: DeskRequest): DeskQuote {
+    return this.#transaction('BEGIN', () => {
+      const test = this.#trade(request);
+      const { paid, paidAsset, received, receivedAsset } = test.receipt ?? test.quote;
+      return { paid, paidAsset, received, receivedAsset };
+    });
+  }
+
+  async trade(input: DeskRequest, verify: VerifyTrade): Promise<DeskTrade> {
+    const request = structuredClone(input);
+    const preview = this.#transaction('BEGIN', () => this.#trade(request));
+    if (preview.receipt) return preview.receipt;
+    let proof: Proof;
+    try {
+      const { engine, units } = await verify(preview.wallet.network, preview.book, preview.order);
+      proof = { engine, units };
+      if (!validProof(proof)) throw Error();
+    } catch {
+      throw new VaultError('VERIFY_FAILED');
+    }
+    return this.#transaction('BEGIN IMMEDIATE', () => {
+      const checked = this.#trade(request);
+      if (checked.receipt) return checked.receipt;
+      if (!isDeepStrictEqual(checked.quote, preview.quote)) throw new VaultError('QUOTE_CHANGED');
+      const trade = { request, ...checked.quote, proof, time: Date.now() };
+      this.#books.commit(checked.wallet, request.id, checked.result.state, trade);
+      return trade;
+    });
+  }
+
   reserve(q: RequestPlan): Plan {
     checkId(q?.id);
     return this.#transaction('BEGIN IMMEDIATE', () => {
+      if (this.#books.trade(q.id)) throw new VaultError('IDEMPOTENCY');
       const prior = this.#orders(q.id)[0];
       const request = intent(q);
       if (prior) {
@@ -335,7 +404,9 @@ export class VaultStore {
       this.#db.prepare('INSERT INTO mc_orders(id,intent) VALUES(?,?)').run(q.id, JSON.stringify(request));
       const insert = this.#db.prepare('INSERT INTO mc_legs(id,position,key,raw) VALUES(?,?,?,?)');
       allocations.forEach(({ key, raw }, i) => insert.run(q.id, i, key, raw));
-      return this.#order(q.id);
+      const plan = this.#order(q.id);
+      this.#books.record(plan);
+      return plan;
     });
   }
 
@@ -343,7 +414,9 @@ export class VaultStore {
     checkId(id);
     return this.#transaction('BEGIN IMMEDIATE', () => {
       this.#db.prepare("UPDATE mc_legs SET status='cancelled' WHERE id=? AND status='pending'").run(id);
-      return this.#order(id);
+      const plan = this.#order(id);
+      this.#books.record(plan);
+      return plan;
     });
   }
 
@@ -354,23 +427,22 @@ export class VaultStore {
     const { key, raw } = leg;
     const { side, strategy } = plan;
     const wallet = { ...registry.get(key)! };
-    const account = this.#db
-      .prepare('SELECT TSLA, AMZN, version FROM mc_wallets WHERE key=?')
-      .get(key) as unknown as Account;
-    const lockedBefore = account[strategy];
+    const { book, revision } = this.#books.read(wallet.network);
+    const row = describeBook(wallet.network, book, revision).wallets.find((w) => w.key === key)!;
     return {
       plan,
       leg,
-      version: account.version,
+      version: revision,
       input: {
         key,
         raw,
         wallet,
         side,
         strategy,
-        lockedBefore,
-        cashBefore: wallet.initialRaw - account.TSLA - account.AMZN,
-        passBefore: wallet.initialRaw - lockedBefore,
+        book,
+        cashBefore: row.cash,
+        passBefore: row.pass[strategy],
+        lockedBefore: row.locked[strategy],
       },
     };
   }
@@ -395,27 +467,12 @@ export class VaultStore {
         );
       }
       this.#transaction('BEGIN IMMEDIATE', () => {
-        const delta = plan.side === 'deposit' ? leg.raw : -leg.raw;
-        // Cash is shared, so either strategy changing the wallet invalidates the whole VM snapshot.
-        const update = this.#db
-          .prepare(
-            `
-          UPDATE mc_wallets SET TSLA=TSLA+?, AMZN=AMZN+?, version=version+1
-          WHERE key=? AND version=? AND EXISTS (
-            SELECT 1 FROM mc_legs WHERE id=? AND key=? AND raw=? AND status='pending'
-          )
-        `,
-          )
-          .run(
-            plan.strategy === 'TSLA' ? delta : 0,
-            plan.strategy === 'AMZN' ? delta : 0,
-            leg.key,
-            version,
-            id,
-            leg.key,
-            leg.raw,
-          );
-        if (update.changes === 0) return; // Reload terminal status or simulate again on the newer version.
+        // Re-read from SQLite, never apply a mutation supplied by a verifier.
+        const latest = this.#snapshot(id);
+        if (latest.leg?.key !== leg.key || latest.version !== version || !latest.input) return;
+        const { book, wallet, raw } = latest.input;
+        const next = applyLeg(book, wallet, latest.plan, raw);
+        this.#books.commit(wallet, id, next);
         const settled = this.#db
           .prepare(
             `
@@ -424,6 +481,7 @@ export class VaultStore {
           )
           .run(proof.engine, proof.units, id, leg.key);
         if (settled.changes !== 1) throw new VaultError('STORE_FAILED');
+        this.#books.record(latest.plan);
       });
     }
   }

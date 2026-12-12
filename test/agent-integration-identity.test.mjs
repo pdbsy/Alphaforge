@@ -993,3 +993,27 @@ test('multichain integration verifies both complete employee histories and immut
     /trailer/,
   );
 });
+
+test('returning employees may resume only from the shared desk base with their prior tip registered', async () => {
+  const { MULTICHAIN_INTEGRATION: profile, verifyMultichainIntegration } =
+    await import('../tools/solana-integration-identity.mjs');
+  const head = 'b3bea4556856e4bf82064a0445b3b017a7a16c2e';
+  const parent = '99d0caa2776b76ac961745a8940315687b490ea5';
+  const git = (...args) =>
+    execFileSync('git', args, {
+      cwd: fileURLToPath(new URL('../', import.meta.url)),
+      encoding: 'utf8',
+    }).trim();
+  const options = { head, branch: profile.branch, base: profile.base, git };
+  const result = verifyMultichainIntegration(options);
+  assert.equal(result.imported, 31);
+  assert.equal(result.manager, 65);
+  const missingTip = (...args) => {
+    const data = git(...args);
+    if (!args.includes(parent + ':' + profile.manifest)) return data;
+    const manifest = JSON.parse(data);
+    manifest.sources.find((s) => s.agent === 'Macbeth04').commits.pop();
+    return JSON.stringify(manifest);
+  };
+  assert.throws(() => verifyMultichainIntegration({ ...options, git: missingTip }), /registered owner/);
+});

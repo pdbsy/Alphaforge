@@ -1,3 +1,4 @@
+import { MarketHistory } from './MarketHistory.tsx';
 import { stockFrame } from '../../../../packages/solana/src/stock.ts';
 import type { DeskNetwork, DeskPosition, DeskTrade } from '../../../../packages/multichain/src/desk-types.ts';
 import { wallets, type Strategy, type WalletView } from '../../../../packages/multichain/src/portfolio.ts';
@@ -291,6 +292,14 @@ export function Desk({ strategy, section }: { strategy: Strategy; section: 'trad
                           units(network.pools[strategy].cash) +
                           ' AF-USDC'}
                     </p>
+                  )}
+                  {section === 'trade' && (
+                    <MarketHistory
+                      key={row.network + strategy}
+                      network={network}
+                      strategy={strategy}
+                      trades={view.trades}
+                    />
                   )}
                   <Position strategy={strategy} position={account[strategy]} row={row} network={network} />
                 </div>

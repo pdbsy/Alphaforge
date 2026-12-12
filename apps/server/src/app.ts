@@ -56,6 +56,7 @@ export async function buildApp(options: {
   webRoot?: string;
   chainRuntime?: M3ChainRuntime;
   automataReplay?: boolean;
+  isolateDemoSession?: boolean;
   referencePaper?: ReferencePaperService;
   referencePaperOnly?: boolean;
 }) {
@@ -73,7 +74,9 @@ export async function buildApp(options: {
   });
   const sessionCookie = options.referencePaperOnly
     ? 'af_reference_paper_' + (origin.port || '80')
-    : 'qp_demo';
+    : options.isolateDemoSession
+      ? 'af_workshop_' + (origin.port || '80')
+      : 'qp_demo';
   const sessions = new Map<string, { owner: string; expires: number }>();
   const rate = new Map<string, { count: number; expires: number }>();
   const session = (request: FastifyRequest) => {

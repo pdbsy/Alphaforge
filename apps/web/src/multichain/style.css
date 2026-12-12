@@ -1061,3 +1061,28 @@ td {
   font-weight: 600;
   margin: 5px 0;
 }
+
+header nav a {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+}
+header nav {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 1000px) {
+  header .wrap {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 14px;
+    height: auto;
+  }
+  header nav {
+    order: 3;
+    width: 100%;
+    height: 46px;
+    gap: 18px;
+  }
+}
