@@ -2,6 +2,24 @@
 
 2026-12-12 · AF-MULTICHAIN · 本地模拟，设计与验收约定
 
+## 本机使用
+
+使用 Apple Silicon macOS、Node 24.21.0、npm 11.19.1、Python 3.12.9 和 Chrome。已准备好的独立检出在仓库根目录运行 `npm run demo:multichain`，打开 [多钱包组合页](http://127.0.0.1:4185/multichain.html)。默认 BSC 钱包 A 和 B 已选中。可以绑定 Solana 钱包 B，取消勾选 BSC 钱包 B，然后输入 120 并确认拆分。存入成功后切到取出，原路释放本金及相应 PASS。各浏览器可选择不同的模拟钱包，使用同一服务时共享余额和订单。待执行明细可重试或取消。
+
+新检出按顺序准备本地工具。Forge 1.5.1、solc 0.8.31 和 OpenZeppelin 5.4.0 由合约目录的锁定工具校验。原生程序和浏览器驱动按 [Solana 构建说明](../solana/BUILD.md) 校验。依赖准备与下单分开，执行阶段使用已准备的本地文件。
+
+```sh
+fnm use 24.21.0
+npm ci --ignore-scripts --no-audit --no-fund
+python3.12 -I tools/solana/prepare.py
+python3.12 contracts/script/bootstrap.py
+python3.12 -I -c 'import runpy; runpy.run_path("contracts/script/pinned_dependency.py")["prepare"]()'
+npm run test:multichain:local
+npm run demo:multichain
+```
+
+本机服务只监听 127.0.0.1，使用当前独立检出的 `.data/multichain.sqlite`。组合页的绑定仅代表选择本地预置钱包，服务将同源客户端视为同一个模拟工作区成员。每个检出使用独立数据库。测试使用隔离临时数据库。
+
 ## 资金模型
 
 组合页把多个已选择的钱包汇总成一个操作入口，每个钱包和策略拥有独立 Vault。一次意图仅操作一种策略、一个方向和一种结算资产 AF-USDC。现金与 PASS 按 1 比 1 配对。现金在两种策略间共享，TSLA PASS 和 AMZN PASS 分开记账。EVM 上 1 PASS 对应 10¹⁸ 个最小单位，Solana 为 10⁶，计划和账本以 10⁻⁶ 为单位。整数运算必须在明确上限内。

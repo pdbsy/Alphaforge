@@ -102,7 +102,6 @@ async function simulate(chainId: number, payload: string, work: string): Promise
       cwd: contracts,
       env: {
         PATH: bin + ':/usr/bin:/bin',
-        HOME: work,
         FOUNDRY_DIR: join(work, 'foundry'),
         SVM_HOME: join(work, 'svm'),
         FOUNDRY_PROFILE: 'default',

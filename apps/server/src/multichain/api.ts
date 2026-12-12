@@ -96,6 +96,7 @@ export function portfolioHandler(store: VaultStore, verify: Verify) {
     } catch (e) {
       const code = e instanceof Error ? e.message : 'BAD_REQUEST';
       if (conflict.has(code)) return error(409, code);
+      if (code === 'STORE_FAILED') return error(503, 'UNAVAILABLE');
       if (code === 'NOT_FOUND') return error(404, code);
       if (code === 'TOO_LARGE') return error(413, code);
       if (e instanceof Error && 'code' in e && String(e.code).startsWith('ERR_SQLITE'))

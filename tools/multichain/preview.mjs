@@ -9,7 +9,7 @@ import { verifySolana } from './solana.ts';
 
 export function multichainServer(database) {
   const store = new VaultStore(database);
-  // Serialize use of the local compiler cache, never hold a SQLite transaction while a VM runs.
+  // Bound local compilation work without holding a SQLite transaction or delaying Solana.
   let forge = Promise.resolve();
   function verify(input) {
     if (input.wallet.network === 'solana') return verifySolana(input);
@@ -26,7 +26,7 @@ export function multichainServer(database) {
 }
 
 if (import.meta.main) {
-  const root = fileURLToPath(new URL('../../.data/', import.meta.url));
+  const root = fileURLToPath(new URL('../../.data', import.meta.url));
   mkdirSync(root, { recursive: true, mode: 0o700 });
   if (!lstatSync(root).isDirectory()) throw Error('UNSAFE_DATA_DIRECTORY');
   const database = join(root, 'multichain.sqlite');

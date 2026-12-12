@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { formatUnits } from '../../packages/domain/src/money.ts';
-import type { Proof, Simulation, WalletId } from '../../packages/multichain/src/types.ts';
+import { wallets, type Proof, type Simulation } from '../../packages/multichain/src/portfolio.ts';
 import { accountOf, accounts, decimals, u64 } from '../../packages/solana/src/accounts.ts';
 import {
   balance,
@@ -13,22 +13,18 @@ import {
 } from '../../packages/solana/src/market.ts';
 import { vaultInstruction } from '../../packages/solana/src/vault.ts';
 
-const initialRaw: Record<WalletId, number> = {
-  alice: 100_000_000,
-  bob: 50_000_000,
-  launchTester: 25_000_000,
-};
+const solanaWallets = new Map(wallets.filter((w) => w.network === 'solana').map((w) => [w.key, { ...w }]));
 
 export async function verifySolana(input: Simulation): Promise<Proof> {
   const { wallet, key, strategy, side, raw, cashBefore, passBefore, lockedBefore } = input;
+  const registered = solanaWallets.get(key);
   if (
     !wallet ||
+    !registered ||
     wallet.network !== 'solana' ||
-    typeof wallet.owner !== 'string' ||
-    !Object.hasOwn(initialRaw, wallet.owner) ||
-    wallet.address !== accounts[wallet.owner] ||
-    wallet.initialRaw !== initialRaw[wallet.owner] ||
-    key !== 'solana:' + wallet.owner ||
+    wallet.owner !== registered.owner ||
+    wallet.address !== registered.address ||
+    wallet.initialRaw !== registered.initialRaw ||
     wallet.key !== key
   )
     throw new Error('INVALID_SOLANA_WALLET');
