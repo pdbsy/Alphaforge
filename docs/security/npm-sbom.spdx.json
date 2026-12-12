@@ -3,7 +3,7 @@
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
   "name": "alphaforge-robinhood-chain-hackathon-0.1.0-npm-lock",
-  "documentNamespace": "https://github.com/pdbsy/quantpass-arbitrum-hackathon/sbom/165e745d1bff8351ce67945ffdbf57ca4a1299a3441398aa3dfb706dd8118368",
+  "documentNamespace": "https://github.com/pdbsy/quantpass-arbitrum-hackathon/sbom/469eb9c23451be6ba78c6dd0f3f37560bffffdc8bff5bb5d9070f548d9a7205b",
   "creationInfo": {
     "created": "2026-09-08T00:00:00Z",
     "creators": [
@@ -2111,15 +2111,15 @@
       ]
     },
     {
-      "SPDXID": "SPDXRef-Package-931afaaac93b6dc7262a",
+      "SPDXID": "SPDXRef-Package-2e14440f62b1d04bc4d6",
       "name": "cross-spawn",
-      "versionInfo": "7.1.0",
-      "downloadLocation": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz",
+      "versionInfo": "7.1.1",
+      "downloadLocation": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.1.tgz",
       "filesAnalyzed": false,
       "checksums": [
         {
           "algorithm": "SHA512",
-          "checksumValue": "FCF1D4215D71FE164BA4937C2A6C95D9A6244FCA65978463439F539A1C242FFF41E0774EB65050DA9A2CEA207671F551CE91879371D79516BCB1D558ACF8C863"
+          "checksumValue": "E42D5FE4424F93A319709411996ADFBFC4F9568FBD1FF38865338976B4C06659900DE31D999C4C403E881C9324BE6176E7749A8DB0EF27C507272DF18E3F6DC8"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -2130,7 +2130,7 @@
         {
           "referenceCategory": "PACKAGE-MANAGER",
           "referenceType": "purl",
-          "referenceLocator": "pkg:npm/cross-spawn@7.1.0"
+          "referenceLocator": "pkg:npm/cross-spawn@7.1.1"
         }
       ]
     },
@@ -6078,17 +6078,17 @@
       "relatedSpdxElement": "SPDXRef-Package-812c409f6f3e3735c7a7"
     },
     {
-      "spdxElementId": "SPDXRef-Package-931afaaac93b6dc7262a",
+      "spdxElementId": "SPDXRef-Package-2e14440f62b1d04bc4d6",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-Package-9b94b0492eda3dd9e944"
     },
     {
-      "spdxElementId": "SPDXRef-Package-931afaaac93b6dc7262a",
+      "spdxElementId": "SPDXRef-Package-2e14440f62b1d04bc4d6",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-Package-08567925077542e1027a"
     },
     {
-      "spdxElementId": "SPDXRef-Package-931afaaac93b6dc7262a",
+      "spdxElementId": "SPDXRef-Package-2e14440f62b1d04bc4d6",
       "relationshipType": "DEPENDS_ON",
       "relatedSpdxElement": "SPDXRef-Package-c00c8d9f1f97f8cb5792"
     },
@@ -6155,7 +6155,7 @@
     {
       "spdxElementId": "SPDXRef-Package-fd23f37abb711d8bb57b",
       "relationshipType": "DEPENDS_ON",
-      "relatedSpdxElement": "SPDXRef-Package-931afaaac93b6dc7262a"
+      "relatedSpdxElement": "SPDXRef-Package-2e14440f62b1d04bc4d6"
     },
     {
       "spdxElementId": "SPDXRef-Package-fd23f37abb711d8bb57b",

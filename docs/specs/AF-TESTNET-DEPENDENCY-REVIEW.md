@@ -56,3 +56,9 @@ Fastify 5.12.6 and Vite 8.2.4 carry fixes within their existing release lines. `
 Ethers 6.17.0 pins the affected ws 8.21.0. A parent-specific override selects ws 8.23.0 for ethers. The npm tarball is MIT-licensed, declares Node >=10, and has no required runtime dependencies. The package's recorded upstream source is [websockets/ws at d3872194](https://github.com/websockets/ws/tree/d3872194f8f82e30732e6fbd89ea8cd4014b3474). Its registry integrity is `sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==`. The remaining versions in the October ethers table are preserved. This replacement requires explicit approval for the amended ethers graph before release.
 
 The prior lockfile SHA-256 was `5f12d572538c559793a1965ab8b612a5fb730c84483a101c70f25aa658297650`. The updated lockfile SHA-256 is `347585bb306b841ce1cb7977195784c306f78e58c6792d989fcd92a2f4f92d02`.
+
+## December 12, 2026 · Multichain development dependency
+
+The OSV and npm checks for `a6465f0409912deaed5f0598077955bd449ad491` reported [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) in cross-spawn 7.1.0. The development override pins 7.1.1, the patched 7.x version. The npm tarball matches `sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==`. It retains the MIT license and the same dependencies, with no install hooks. The registry records source revision `f408280b07671b1c24d22c7282259016da80403a`.
+
+Only the cross-spawn version, tarball URL and integrity changed in the lockfile. Its new SHA-256 is `6a92db0ff8de51afccc3ad77f640603cc0356fe84fd5a7978327d6d24e790c43`. The ethers and ws entries remain unchanged.
